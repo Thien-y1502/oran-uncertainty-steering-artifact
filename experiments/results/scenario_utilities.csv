@@ -1,0 +1,8 @@
+method,domain_shift,mobility_burst,low_radio,independent_wave
+Bilinear,29.4684,32.0989,19.0363,32.5716
+Matched additive,29.5015,32.1283,19.0511,32.6000
+Static,27.7395,30.8296,18.1921,31.3380
+MLP,27.67,30.00,18.06,30.55
+Robust-only,27.57,29.57,18.13,30.96
+Load-aware,26.95,29.06,17.92,30.22
+Forecast-only,25.33,28.70,17.31,29.42

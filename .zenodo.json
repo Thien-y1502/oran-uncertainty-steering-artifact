@@ -1,0 +1,21 @@
+{
+  "title": "Interaction-Conditioned Uncertainty-Aware Traffic Steering for Open Radio Access Networks: Reproducibility Code, Benchmark Data, and Vector Figures (v1.0.0)",
+  "description": "Reproducible O-RAN steering episode utility tables, paired seed-block contrasts, scenario breakdowns, and publication figure generation scripts.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "version": "1.0.0",
+  "keywords": [
+    "O-RAN, traffic steering, low-rank bilinear interaction, capped simplex, residual uncertainty"
+  ],
+  "creators": [
+    {
+      "name": "Nguyen, Minh Tuan",
+      "affiliation": "Posts and Telecommunications Institute of Technology (PTIT)"
+    },
+    {
+      "name": "Bui, Phi Hung",
+      "affiliation": "Posts and Telecommunications Institute of Technology (PTIT)"
+    }
+  ]
+}
