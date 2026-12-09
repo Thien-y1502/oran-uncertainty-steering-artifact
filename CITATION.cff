@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this artifact, please cite the accompanying manuscript and repository."
-title: "Interaction-Conditioned Uncertainty-Aware Traffic Steering for Open Radio Access Networks — Reproducibility & Figure Artifact"
+title: "Uncertainty-Buffered Open-RAN Traffic Steering: Predictor Isolation, Capped-Simplex Projection, and Aggregate Coverage — Reproducibility & Figure Artifact"
 version: "1.0.0"
 date-released: "2026-12-09"
 license: MIT
