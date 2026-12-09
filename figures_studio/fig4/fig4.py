@@ -62,12 +62,14 @@ def main():
         ov = float(r["overload_frac"])
         ut = float(r["mean_utility"])
         if m == "Bilinear":
-            col, mk, sz = OI["blue"], "o", 56
+            ax2.scatter(ov, ut, color=OI["blue"], marker="o", s=54, zorder=5, edgecolors="white", linewidths=0.7)
+            col = OI["blue"]
         elif m == "Matched additive":
-            col, mk, sz = OI["green"], "D", 52
+            ax2.scatter(ov, ut, facecolors="none", edgecolors=OI["green"], marker="D", s=115, zorder=6, linewidths=1.8)
+            col = OI["green"]
         else:
-            col, mk, sz = OI["slate"], "s", 42
-        ax2.scatter(ov, ut, color=col, marker=mk, s=sz, zorder=5, edgecolors="white", linewidths=0.7)
+            ax2.scatter(ov, ut, color=OI["slate"], marker="s", s=42, zorder=4, edgecolors="white", linewidths=0.7)
+            col = OI["slate"]
         dx, dy, ha, va = offsets[m]
         ax2.text(
             ov + dx, ut + dy, m,

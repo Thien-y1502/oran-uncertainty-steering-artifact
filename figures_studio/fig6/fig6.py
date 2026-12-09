@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHARED = ROOT.parent / "_SHARED_Q1_STUDIO_V2"
 sys.path.insert(0, str(SHARED))
 
-from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, style_axes
+from q1_figure_kit import OI, add_clean_lateral_callout, apply_style, export_figure, style_axes
 
 
 def read_csv(path):
@@ -20,31 +20,34 @@ def main():
     rows = read_csv(ROOT / "experiments" / "results" / "coverage_by_scenario.csv")
     rows_rev = list(reversed(rows))
 
-    fig, ax = plt.subplots(figsize=(3.55, 2.55))
-    fig.subplots_adjust(left=0.33, right=0.96, top=0.86, bottom=0.22)
+    fig, ax = plt.subplots(figsize=(3.55, 2.75))
+    fig.subplots_adjust(left=0.33, right=0.96, top=0.86, bottom=0.21)
 
     y = list(range(len(rows_rev)))
     covs = [float(r["same_time_coverage"]) for r in rows_rev]
     colors = [OI["vermilion"] if c < 0.90 else OI["blue"] for c in covs]
 
-    ax.barh(y, covs, height=0.55, color=colors, edgecolor="none", zorder=3)
+    ax.hlines(y, 0.85, covs, colors=colors, linewidth=2.4, alpha=0.90, zorder=3)
+    ax.scatter(covs, y, color=colors, s=56, zorder=5, edgecolors="white", linewidths=0.8)
     for i, c in enumerate(covs):
-        ax.text(c - 0.004, i, f"{c:.4f}", va="center", ha="right", fontsize=8.8, color="white", fontweight="bold")
+        ax.text(c, i + 0.17, f"{c:.4f}", va="bottom", ha="center", fontsize=8.6, color=colors[i], fontweight="bold")
 
     ax.axvline(0.99, color=OI["vermilion"], linestyle="--", linewidth=1.3, zorder=4)
-    ortho_callout(
+    add_clean_lateral_callout(
         ax,
         text="Nominal rule\n(0.99 quantile)",
-        xy=(0.99, 1.75),
-        xytext=(0.962, 0.22),
+        xy=(0.99, -0.05),
+        xytext=(0.974, -0.05),
         color=OI["vermilion"],
-        mode="vh",
-        fontsize=8.6,
+        side="left",
+        shrinkB=3.5,
+        fontsize=8.5,
     )
 
     ax.set_yticks(y)
     ax.set_yticklabels([r["scenario"] for r in rows_rev], fontsize=8.8)
-    ax.set_xlim(0.84, 1.012)
+    ax.set_xlim(0.845, 1.015)
+    ax.set_ylim(-0.72, 3.65)
     ax.set_xticks([0.85, 0.90, 0.95, 1.00])
     ax.set_xlabel("Same-time residual coverage ($|\\hat{d}_t - d_t| \\leq q_t$)", fontsize=8.8)
     ax.set_title("Empirical Same-Time Residual Coverage", fontsize=9.6, fontweight="bold", pad=8)

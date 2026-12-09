@@ -40,43 +40,43 @@
 ]
 
 % Left: Normalized views
-\node[box=oiSlate, text width=3.15cm, minimum height=1.05cm] (h) at (0, 0.85) {
+\node[box=oiSlate, text width=2.95cm, minimum height=1.05cm] (h) at (0, 0.85) {
   \btitle{Normalized History}\\
   $\bar{h}_t = \frac{h_t}{\|h_t\|_2+\epsilon} \in \mathbb{R}^{56}$
 };
-\node[box=oiSlate, text width=3.15cm, minimum height=1.05cm] (c) at (0, -0.85) {
+\node[box=oiSlate, text width=2.95cm, minimum height=1.05cm] (c) at (0, -0.85) {
   \btitle{Normalized Context}\\
   $\bar{c}_t = \frac{c_t}{\|c_t\|_2+\epsilon} \in \mathbb{R}^{14}$
 };
 
 % SVD projections
-\node[box=oiBlue, text width=3.20cm, minimum height=1.05cm, right=0.80cm of h] (uh) {
+\node[box=oiBlue, text width=3.00cm, minimum height=1.05cm, right=0.58cm of h] (uh) {
   \btitle{History SVD Basis}\\
   $U^{\mathsf{T}}\bar{h}_t \in \mathbb{R}^8$
 };
-\node[box=oiBlue, text width=3.20cm, minimum height=1.05cm, right=0.80cm of c] (vc) {
+\node[box=oiBlue, text width=3.00cm, minimum height=1.05cm, right=0.58cm of c] (vc) {
   \btitle{Context SVD Basis}\\
   $V^{\mathsf{T}}\bar{c}_t \in \mathbb{R}^8$
 };
 
 % Hadamard product + gate
-\node[box=oiGreen, text width=3.35cm, minimum height=1.20cm] (had) at ($(uh.east)!0.5!(vc.east) + (2.65cm, 0.35cm)$) {
+\node[box=oiGreen, text width=3.48cm, minimum height=1.35cm] (had) at ($(uh.east)!0.5!(vc.east) + (2.52cm, 0.45cm)$) {
   \btitle{Rank-8 Interaction}\\
   $z_t = (U^{\mathsf{T}}\bar{h}_t) \odot (V^{\mathsf{T}}\bar{c}_t)$
 };
 
-\node[box=oiGold, text width=3.35cm, minimum height=0.90cm] (gate) at ($(had.south) + (0, -1.00cm)$) {
+\node[box=oiGold, text width=3.48cm, minimum height=0.98cm] (gate) at ($(had.south) + (0, -1.10cm)$) {
   \btitle{Scalar Input Gate}\\
   $\gamma_t = \sigma(\mathrm{clip}(m_t, -15, 15))$
 };
 
 % Modulation + Ridge head
-\node[box=oiGreen, text width=3.35cm, minimum height=1.20cm, right=0.85cm of had] (mod) {
+\node[box=oiGreen, text width=3.10cm, minimum height=1.20cm, right=0.62cm of had] (mod) {
   \btitle{Gated Interaction}\\
   $\tilde{z}_t = \gamma_t z_t \in \mathbb{R}^8$
 };
 
-\node[box=oiOrange, text width=3.75cm, minimum height=2.20cm, right=0.85cm of mod] (ridge) {
+\node[box=oiOrange, text width=3.45cm, minimum height=2.20cm, right=0.62cm of mod] (ridge) {
   \btitle{78-D Ridge Predictor}\\
   $\phi_t = [h_t^{\mathsf{T}}, c_t^{\mathsf{T}}, \tilde{z}_t^{\mathsf{T}}]^{\mathsf{T}}$\\
   Clipped + AR blend $\hat{d}_t$
@@ -86,25 +86,35 @@
 \draw[oarr, oiSlate] (h.east) -- (uh.west);
 \draw[oarr, oiSlate] (c.east) -- (vc.west);
 
-\coordinate (uhTurn) at ($(uh.east) + (0.42cm, 0)$);
-\coordinate (vcTurn) at ($(vc.east) + (0.42cm, 0)$);
-\draw[oarr, oiBlue] (uh.east) -- (uhTurn) |- ([yshift=4pt]had.west);
-\draw[oarr, oiBlue] (vc.east) -- (vcTurn) |- ([yshift=-4pt]had.west);
+\coordinate (uhTurn) at ($(uh.east) + (0.52cm, 0)$);
+\coordinate (vcTurn) at ($(vc.east) + (0.52cm, 0)$);
+\draw[oarr, oiBlue] (uh.east) -- (uhTurn) |- ([yshift=7pt]had.west);
+\draw[oarr, oiBlue] (vc.east) -- (vcTurn) |- ([yshift=-7pt]had.west);
 
 \draw[oarr, oiGreen] (had.east) -- (mod.west);
 \draw[oarr, oiGold]  (gate.east) -| (mod.south);
 \draw[oarr, oiGreen] (mod.east) -- (ridge.west);
 
-% Direct linear path (h_t, c_t) -> Ridge bypass (70-D matched additive baseline)
-\coordinate (topBus) at ($(uh.north) + (0, 0.48cm)$);
-\draw[oarr, oiSlate, dashed] (h.north) |- (topBus) -| (ridge.north)
+% Shared raw [h_t; c_t] bus feeding BOTH direct 70-D bypass and scalar input gate mean m_t
+\coordinate (rawBus) at ($(h.west)!0.5!(c.west) + (-0.48cm, 0)$);
+\coordinate (topBus) at ($(uh.north) + (0, 0.50cm)$);
+\coordinate (botBus) at ($(vc.south) + (0, -0.72cm)$);
+
+\draw[line width=1.10pt, oiSlate, dashed, rounded corners=3pt] (h.west) -| (rawBus);
+\draw[line width=1.10pt, oiSlate, dashed, rounded corners=3pt] (c.west) -| (rawBus);
+\draw[oarr, oiSlate, dashed] (rawBus) |- (topBus) -| (ridge.north)
   node[pos=0.30, above=2pt, font=\rmfamily\fontsize{8.8}{10.2}\selectfont]
   {Direct $70$-D raw $[h_t; c_t]$ path (shared with matched additive baseline)};
 
-\node[hdr, text=oiBlue] (Tmain) at ($(h.north west) + (0, 1.38cm)$)
+\draw[oarr, oiGold, dashed] (rawBus) |- (botBus) -| ($(gate.west) + (-0.45cm, 0)$) -- (gate.west);
+\node[below=3pt, font=\rmfamily\fontsize{8.8}{10.2}\selectfont, color=oiGold!85!black]
+  (rawMeanLbl) at ($(vc.south |- botBus)$)
+  {Raw input mean $m_t = \frac{1}{70}\mathbf{1}^{\mathsf{T}}[h_t; c_t]$};
+
+\node[hdr, text=oiBlue] (Tmain) at ($(h.north west) + (0, 1.42cm)$)
   {Normalized Rank-8 SVD Bilinear Predictor Versus 70-D Additive Control};
 \begin{scope}[on background layer]
-  \node[layerframe=oiBlue, fit=(Tmain)(h)(c)(uh)(vc)(had)(gate)(mod)(ridge)(topBus)] {};
+  \node[layerframe=oiBlue, fit=(Tmain)(h)(c)(uh)(vc)(had)(gate)(mod)(ridge)(topBus)(botBus)(rawBus)(rawMeanLbl)] {};
 \end{scope}
 
 \end{tikzpicture}

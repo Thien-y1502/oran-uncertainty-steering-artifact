@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHARED = ROOT.parent / "_SHARED_Q1_STUDIO_V2"
 sys.path.insert(0, str(SHARED))
 
-from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, style_axes
+from q1_figure_kit import OI, add_clean_lateral_callout, apply_style, export_figure, style_axes
 
 
 def read_csv(path):
@@ -77,21 +77,22 @@ def main():
         if d >= 0:
             ax2.text(hi + 0.08, i, f"+{d:.4f}", va="center", ha="left", fontsize=8.6, color=col)
 
-    ortho_callout(
+    add_clean_lateral_callout(
         ax2,
-        text="Matched additive:\n-0.0264 [-0.0279, -0.0248]",
+        text="Matched additive:\n\u22120.0264 [\u22120.0279, \u22120.0248]",
         xy=(-0.0264, 5.0),
-        xytext=(1.75, 4.92),
+        xytext=(1.15, 5.0),
         color=OI["vermilion"],
-        mode="hv",
+        side="right",
+        shrinkB=6.5,
         fontsize=8.6,
     )
 
     ax2.set_yticks(y2)
     ax2.set_yticklabels([r["comparator"] for r in pair_rev], fontsize=8.8)
-    ax2.set_xlim(-0.35, 4.15)
-    ax2.set_ylim(-0.6, 5.65)
-    ax2.set_xlabel("Paired difference (Bilinear - comparator)", fontsize=9.2)
+    ax2.set_xlim(-0.35, 4.55)
+    ax2.set_ylim(-0.6, 5.85)
+    ax2.set_xlabel("Paired difference (Bilinear \u2212 comparator)", fontsize=9.2)
     ax2.set_title("(b) Paired Seed-Block Contrasts", fontsize=9.8, fontweight="bold", pad=8)
     style_axes(ax2, grid="major")
 

@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHARED = ROOT.parent / "_SHARED_Q1_STUDIO_V2"
 sys.path.insert(0, str(SHARED))
 
-from q1_figure_kit import OI, apply_style, export_figure, ortho_callout, style_axes
+from q1_figure_kit import OI, add_clean_lateral_callout, apply_style, export_figure, style_axes
 
 
 def read_csv(path):
@@ -62,22 +62,24 @@ def main():
             elinewidth=1.4, capsize=3.2, markersize=5.4, zorder=4
         )
         if ex < 0:
-            ax2.text(hi + 0.04, i, f"{ex:+.4f}", va="center", ha="left", fontsize=8.6, color=col)
+            ax2.text(hi + 0.04, i, f"\u2212{abs(ex):.4f}", va="center", ha="left", fontsize=8.6, color=col)
 
-    ortho_callout(
+    add_clean_lateral_callout(
         ax2,
         text="Matched additive:\n+0.0121 excess load",
         xy=(0.0121, 5.0),
-        xytext=(-0.90, 4.86),
+        xytext=(-0.72, 4.82),
         color=OI["vermilion"],
-        mode="hv",
+        side="left",
+        shrinkB=6.5,
         fontsize=8.6,
     )
 
     ax2.set_yticks(range(len(pair_rev)))
     ax2.set_yticklabels([r["comparator"] for r in pair_rev], fontsize=8.8)
-    ax2.set_xlim(-1.62, 0.25)
-    ax2.set_xlabel("Derived excess difference (Bilinear - comp.)", fontsize=9.0)
+    ax2.set_xlim(-1.65, 0.25)
+    ax2.set_ylim(-0.6, 5.85)
+    ax2.set_xlabel("Derived excess difference (Bilinear \u2212 comp.)", fontsize=9.0)
     ax2.set_title("(b) Excess-Load Decomposition", fontsize=9.8, fontweight="bold", pad=8)
     style_axes(ax2, grid="major")
 

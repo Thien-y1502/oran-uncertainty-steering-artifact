@@ -1,8 +1,8 @@
-# Uncertainty-Buffered Open-RAN Traffic Steering: Predictor Isolation, Capped-Simplex Projection, and Aggregate Coverage
+# Interaction-Conditioned Uncertainty-Aware Traffic Steering for Open Radio Access Networks
 
 **Public Reproducibility Code, Benchmark Data, and Publication Figure Artifact (`v1.0.0`)**
 
-Reproducible 128-episode O-RAN steering evaluation, controlled single-factor predictor isolation, prospective coverage, and constrained-greedy comparison.
+Reproducible artifact and V2 vector figures for Interaction-Conditioned Uncertainty-Aware Traffic Steering in O-RAN.
 
 ## Repository Structure
 
