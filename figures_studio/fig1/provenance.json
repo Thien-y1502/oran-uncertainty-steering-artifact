@@ -1,22 +1,23 @@
 {
   "stem": "fig1",
-  "renderer": "LaTeX_TikZ_Standalone_Tectonic_0.17.0",
+  "preset": "ieee_journal",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:34:39.015646+00:00",
-  "dpi_png": 600,
-  "source_tex": "fig1.tikz.tex",
+  "generated_utc": "2026-12-13T09:07:32.874057+00:00",
+  "dpi_png": 300,
   "outputs": {
     "pdf": {
       "file": "fig1.pdf",
-      "sha256": "80aa7c1b094770be7b4ef38a97fb0e2a943e265ce9e955589bed47510b524cde"
-    },
-    "png": {
-      "file": "fig1.png",
-      "sha256": "dbdf37af7ac07dac887f88817ddcebbab019e781b0fab4470d208f23dfbb3d09"
+      "sha256": "46f3f01e84173a5b4e4481266bf1d82513a0c9ca7a49db4e112fc73ccd6f52df"
     },
     "svg": {
       "file": "fig1.svg",
-      "sha256": "9a12dbfb5964f34ea095c49e9930d317d0589835f862c5cca742f51644974b45"
+      "sha256": "8438794d465c625a94d220d4273dac1598c416a0c2dc9275c5312c7fa38169a7"
+    },
+    "png": {
+      "file": "fig1.png",
+      "sha256": "29ab833fcb3255e3aa05405f0c469b333d38abdc30634c1e1ae50531eb6ceabe"
     }
-  }
+  },
+  "source_csvs": [],
+  "notes": "V4 IEEE-readable large-typography upgrade of 32_J49 fig1."
 }
