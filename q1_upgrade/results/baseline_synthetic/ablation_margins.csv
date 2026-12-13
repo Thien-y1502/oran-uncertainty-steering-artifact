@@ -1,0 +1,6 @@
+perturbation,delta_utility,ci_low,ci_high
+No normalization,0.00058,-0.00069,0.00192
+No gate,0.00000,-0.00000,0.00000
+Fixed trust,0.00590,0.00494,0.00687
+No calibration,0.01147,0.01064,0.01226
+No shield,0.00000,-0.00000,0.00000

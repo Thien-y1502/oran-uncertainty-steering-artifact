@@ -1,0 +1,51 @@
+[
+  {
+    "figure": "fig1",
+    "width_in": 7.16,
+    "height_in": 4.18,
+    "embedded_images": 0,
+    "sha256": "c47a1712938135f12b0b9bcfd3cba13e45dc208a426d2eeea90d8d466c58e1d6"
+  },
+  {
+    "figure": "fig2",
+    "width_in": 7.16,
+    "height_in": 3.65,
+    "embedded_images": 0,
+    "sha256": "ede9522b4ccc0e3b9caa4a8e832427bd7d410de0b6f8c2d429c3e818c6b6366a"
+  },
+  {
+    "figure": "fig3",
+    "width_in": 7.16,
+    "height_in": 3.6,
+    "embedded_images": 0,
+    "sha256": "15915ac01e475d00d1cc86aeb0a0ffe6b9dbf51aa3dec3f6cdcf05bc670b4026"
+  },
+  {
+    "figure": "fig4",
+    "width_in": 7.16,
+    "height_in": 3.35,
+    "embedded_images": 0,
+    "sha256": "5ac23ada4b6aeb33475bdb89f7e7c6d0578e973fc72e0debcb51e63f8abb6f4e"
+  },
+  {
+    "figure": "fig5",
+    "width_in": 7.16,
+    "height_in": 3.05,
+    "embedded_images": 0,
+    "sha256": "56f5e120246be5da4c4e02425ef353283450eb702c23fb83442ff68eec4b1afc"
+  },
+  {
+    "figure": "fig6",
+    "width_in": 7.16,
+    "height_in": 3.3,
+    "embedded_images": 0,
+    "sha256": "71c6233ae19105344832a5cdd5fda15376ec7769c3afef8dd632e4cab62bce19"
+  },
+  {
+    "figure": "fig7",
+    "width_in": 7.16,
+    "height_in": 3.55,
+    "embedded_images": 0,
+    "sha256": "469429b407cf512a851f022f651afba7177269ed63b91e56878b69acb5b39ac6"
+  }
+]

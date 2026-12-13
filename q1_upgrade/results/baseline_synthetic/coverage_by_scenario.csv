@@ -1,0 +1,5 @@
+scenario,same_time_coverage,nominal_quantile
+Independent wave,0.9282,0.99
+Mobility burst,0.9235,0.99
+Low radio,0.9234,0.99
+Domain shift,0.8887,0.99

@@ -1,0 +1,2656 @@
+{
+  "dataset_name": "Irish 5G Production Network Dataset (UCC MISL, Raca et al., ACM MMSys 2020)",
+  "source_url": "https://raw.githubusercontent.com/uccmisl/5Gdataset/master/5G-production-dataset.zip",
+  "http_status": 200,
+  "archive_filename": "5G-production-dataset.zip",
+  "archive_bytes": 2177094,
+  "archive_sha256": "abc729d696b5e0ba34a9c6ed35a851f2868d2b5071be5efb8a49691c23bb1a9b",
+  "total_csv_files": 83,
+  "total_raw_1s_rows": 188711,
+  "pool_chunk_counts": {
+    "Amazon_Prime/Driving": 67,
+    "Amazon_Prime/Static": 67,
+    "Download/Driving": 50,
+    "Download/Static": 30,
+    "Netflix/Driving": 67,
+    "Netflix/Static": 64
+  },
+  "verified_utc": "2026-12-13T19:54:53.683039+00:00",
+  "n_routes": 32,
+  "total_unique_480s_chunks_used": 280,
+  "zero_timestamp_overlap_verified": true,
+  "routes": [
+    {
+      "regime": "Mixed-5G-Static",
+      "route_id": "R1_S1",
+      "scale_mbps_per_unit": 3.5002,
+      "train_mean_agg_mbps": 122.508,
+      "test_mean_agg_mbps": 43.054,
+      "test_max_agg_mbps": 92.252,
+      "test_mean_rsrp_std_db": 2.296,
+      "eval_chunks": [
+        {
+          "file": "Download/Static/B_2019.12.16_13.40.04.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.19_15.00.47.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.23_10.30.35.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_08.59.40.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.11.26_13.50.48.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.11.28_09.21.45.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.03_08.02.05.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Static",
+      "route_id": "R1_S2",
+      "scale_mbps_per_unit": 1.7729,
+      "train_mean_agg_mbps": 62.053,
+      "test_mean_agg_mbps": 84.173,
+      "test_max_agg_mbps": 263.794,
+      "test_mean_rsrp_std_db": 1.137,
+      "eval_chunks": [
+        {
+          "file": "Download/Static/B_2020.01.16_10.43.34.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_10.54.39.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.05_14.55.57.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_09.55.13.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.04_12.46.14.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.06_09.55.13.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.16_13.03.47.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Static",
+      "route_id": "R1_S3",
+      "scale_mbps_per_unit": 1.8206,
+      "train_mean_agg_mbps": 63.721,
+      "test_mean_agg_mbps": 76.424,
+      "test_max_agg_mbps": 305.103,
+      "test_mean_rsrp_std_db": 3.523,
+      "eval_chunks": [
+        {
+          "file": "Download/Static/B_2020.02.13_13.57.29.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_11.40.29.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.19_15.00.47.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.23_10.30.35.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.23_14.30.10.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.26_08.02.38.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.26_09.27.10.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Static",
+      "route_id": "R1_S4",
+      "scale_mbps_per_unit": 3.7736,
+      "train_mean_agg_mbps": 132.075,
+      "test_mean_agg_mbps": 134.662,
+      "test_max_agg_mbps": 371.798,
+      "test_mean_rsrp_std_db": 0.663,
+      "eval_chunks": [
+        {
+          "file": "Download/Static/B_2020.02.14_13.21.26.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_08.59.40.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_10.54.39.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.05_14.55.57.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.28_08.02.19.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.11.26_13.50.48.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.11.28_09.21.45.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Static",
+      "route_id": "R1_S5",
+      "scale_mbps_per_unit": 3.4596,
+      "train_mean_agg_mbps": 121.084,
+      "test_mean_agg_mbps": 75.117,
+      "test_max_agg_mbps": 213.532,
+      "test_mean_rsrp_std_db": 0.433,
+      "eval_chunks": [
+        {
+          "file": "Download/Static/B_2020.02.27_18.39.27.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_09.55.13.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_11.08.12.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_11.40.29.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.03_08.02.05.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.04_12.46.14.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.06_09.55.13.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Static",
+      "route_id": "R1_S6",
+      "scale_mbps_per_unit": 1.1824,
+      "train_mean_agg_mbps": 41.385,
+      "test_mean_agg_mbps": 109.909,
+      "test_max_agg_mbps": 313.503,
+      "test_mean_rsrp_std_db": 2.865,
+      "eval_chunks": [
+        {
+          "file": "Download/Static/B_2019.12.16_13.40.04.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.19_15.00.47.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.23_10.30.35.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_08.59.40.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.16_13.03.47.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.23_14.30.10.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.26_08.02.38.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Static",
+      "route_id": "R1_S7",
+      "scale_mbps_per_unit": 2.0233,
+      "train_mean_agg_mbps": 70.814,
+      "test_mean_agg_mbps": 83.775,
+      "test_max_agg_mbps": 316.017,
+      "test_mean_rsrp_std_db": 0.621,
+      "eval_chunks": [
+        {
+          "file": "Download/Static/B_2020.01.16_10.43.34.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_10.54.39.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.05_14.55.57.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_09.55.13.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.26_09.27.10.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.28_08.02.19.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.11.26_13.50.48.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Static",
+      "route_id": "R1_S8",
+      "scale_mbps_per_unit": 1.5212,
+      "train_mean_agg_mbps": 53.243,
+      "test_mean_agg_mbps": 27.555,
+      "test_max_agg_mbps": 115.581,
+      "test_mean_rsrp_std_db": 0.838,
+      "eval_chunks": [
+        {
+          "file": "Download/Static/B_2020.02.13_13.57.29.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_11.08.12.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_11.40.29.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.19_15.00.47.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.11.28_09.21.45.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.03_08.02.05.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.04_12.46.14.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Driving",
+      "route_id": "R2_D1",
+      "scale_mbps_per_unit": 0.5851,
+      "train_mean_agg_mbps": 20.48,
+      "test_mean_agg_mbps": 25.244,
+      "test_max_agg_mbps": 104.281,
+      "test_mean_rsrp_std_db": 6.928,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.14_10.16.30.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.01_12.11.21.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.01_13.05.00.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.02_07.26.15.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.23_12.27.34.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.23_13.28.26.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.23_16.08.19.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Driving",
+      "route_id": "R2_D2",
+      "scale_mbps_per_unit": 0.5794,
+      "train_mean_agg_mbps": 20.279,
+      "test_mean_agg_mbps": 23.362,
+      "test_max_agg_mbps": 160.883,
+      "test_mean_rsrp_std_db": 10.383,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.16_07.22.43.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.02_09.39.35.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.02_12.41.17.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.03_07.29.22.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.24_12.19.13.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.24_13.06.36.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.25_07.25.43.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Driving",
+      "route_id": "R2_D3",
+      "scale_mbps_per_unit": 0.5887,
+      "train_mean_agg_mbps": 20.604,
+      "test_mean_agg_mbps": 12.014,
+      "test_max_agg_mbps": 48.986,
+      "test_mean_rsrp_std_db": 10.059,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.16_12.27.05.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.03_10.42.14.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.03_13.58.03.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.04_07.26.30.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.25_15.34.34.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_07.29.24.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_09.53.40.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Driving",
+      "route_id": "R2_D4",
+      "scale_mbps_per_unit": 3.3691,
+      "train_mean_agg_mbps": 117.919,
+      "test_mean_agg_mbps": 100.509,
+      "test_max_agg_mbps": 265.035,
+      "test_mean_rsrp_std_db": 9.569,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.16_14.23.32.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.04_11.58.01.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.04_14.24.21.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.06_07.31.16.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_13.00.56.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_13.20.42.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_15.02.50.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Driving",
+      "route_id": "R2_D5",
+      "scale_mbps_per_unit": 0.5862,
+      "train_mean_agg_mbps": 20.518,
+      "test_mean_agg_mbps": 29.87,
+      "test_max_agg_mbps": 167.487,
+      "test_mean_rsrp_std_db": 9.809,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.17_07.32.39.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.06_09.32.38.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.06_11.49.24.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_07.27.57.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.27_07.29.47.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.27_16.33.16.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.20_16.55.16.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Driving",
+      "route_id": "R2_D6",
+      "scale_mbps_per_unit": 0.4832,
+      "train_mean_agg_mbps": 16.91,
+      "test_mean_agg_mbps": 12.886,
+      "test_max_agg_mbps": 59.435,
+      "test_mean_rsrp_std_db": 10.24,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.01.16_07.26.43.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_10.14.25.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_12.05.29.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_14.53.29.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_07.59.06.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_09.44.52.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_14.33.25.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Driving",
+      "route_id": "R2_D7",
+      "scale_mbps_per_unit": 0.5369,
+      "train_mean_agg_mbps": 18.791,
+      "test_mean_agg_mbps": 26.088,
+      "test_max_agg_mbps": 149.116,
+      "test_mean_rsrp_std_db": 10.785,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.01.16_09.56.56.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_17.18.56.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.29_09.37.23.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.29_13.05.25.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_15.38.35.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_16.15.17.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.22_07.30.04.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Mixed-5G-Driving",
+      "route_id": "R2_D8",
+      "scale_mbps_per_unit": 0.3478,
+      "train_mean_agg_mbps": 12.173,
+      "test_mean_agg_mbps": 12.636,
+      "test_max_agg_mbps": 68.356,
+      "test_mean_rsrp_std_db": 9.045,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.02.13_13.03.24.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.02_07.26.15.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.02_09.39.35.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.02_12.41.17.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.23_12.27.34.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.23_13.28.26.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.23_16.08.19.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Heavy-Download-5G",
+      "route_id": "R3_H1",
+      "scale_mbps_per_unit": 7.488,
+      "train_mean_agg_mbps": 262.079,
+      "test_mean_agg_mbps": 264.257,
+      "test_max_agg_mbps": 587.716,
+      "test_mean_rsrp_std_db": 8.707,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.02.13_15.02.01.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.14_07.29.00.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.14_09.38.22.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.14_12.58.17.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Download/Static/B_2020.02.14_13.21.26.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.03_07.29.22.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.25_07.25.43.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Heavy-Download-5G",
+      "route_id": "R3_H2",
+      "scale_mbps_per_unit": 3.6319,
+      "train_mean_agg_mbps": 127.115,
+      "test_mean_agg_mbps": 139.914,
+      "test_max_agg_mbps": 751.477,
+      "test_mean_rsrp_std_db": 10.057,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.02.27_17.30.15.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.27_20.35.57.csv",
+          "chunk_idx": 0,
+          "rows": [
+            0,
+            480
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2019.12.14_10.16.30.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2019.12.16_07.22.43.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Static/B_2020.02.27_18.39.27.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.03_13.58.03.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.25_15.34.34.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Heavy-Download-5G",
+      "route_id": "R3_H3",
+      "scale_mbps_per_unit": 3.622,
+      "train_mean_agg_mbps": 126.77,
+      "test_mean_agg_mbps": 117.358,
+      "test_max_agg_mbps": 395.185,
+      "test_mean_rsrp_std_db": 8.923,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.16_12.27.05.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2019.12.16_14.23.32.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2019.12.17_07.32.39.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.01.16_07.26.43.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Static/B_2019.12.16_13.40.04.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.04_07.26.30.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_07.29.24.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Heavy-Download-5G",
+      "route_id": "R3_H4",
+      "scale_mbps_per_unit": 3.8857,
+      "train_mean_agg_mbps": 136.001,
+      "test_mean_agg_mbps": 151.993,
+      "test_max_agg_mbps": 427.464,
+      "test_mean_rsrp_std_db": 9.498,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.01.16_09.56.56.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.13_13.03.24.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.13_15.02.01.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.14_07.29.00.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Static/B_2020.01.16_10.43.34.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.04_11.58.01.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_09.53.40.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Heavy-Download-5G",
+      "route_id": "R3_H5",
+      "scale_mbps_per_unit": 2.9966,
+      "train_mean_agg_mbps": 104.88,
+      "test_mean_agg_mbps": 187.284,
+      "test_max_agg_mbps": 557.717,
+      "test_mean_rsrp_std_db": 8.78,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.02.14_09.38.22.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.14_12.58.17.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2019.12.16_07.22.43.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2019.12.16_14.23.32.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Download/Static/B_2020.02.13_13.57.29.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.04_14.24.21.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_13.00.56.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Heavy-Download-5G",
+      "route_id": "R3_H6",
+      "scale_mbps_per_unit": 2.7063,
+      "train_mean_agg_mbps": 94.719,
+      "test_mean_agg_mbps": 181.37,
+      "test_max_agg_mbps": 536.339,
+      "test_mean_rsrp_std_db": 8.641,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.17_07.32.39.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.01.16_07.26.43.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.01.16_09.56.56.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.13_13.03.24.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Download/Static/B_2020.02.27_18.39.27.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.06_07.31.16.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_15.02.50.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Heavy-Download-5G",
+      "route_id": "R3_H7",
+      "scale_mbps_per_unit": 8.0334,
+      "train_mean_agg_mbps": 281.169,
+      "test_mean_agg_mbps": 201.7,
+      "test_max_agg_mbps": 481.608,
+      "test_mean_rsrp_std_db": 8.664,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.02.13_15.02.01.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.14_07.29.00.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.14_09.38.22.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2019.12.16_07.22.43.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Download/Static/B_2019.12.16_13.40.04.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.06_11.49.24.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.27_07.29.47.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Heavy-Download-5G",
+      "route_id": "R3_H8",
+      "scale_mbps_per_unit": 5.3475,
+      "train_mean_agg_mbps": 187.162,
+      "test_mean_agg_mbps": 161.941,
+      "test_max_agg_mbps": 457.355,
+      "test_mean_rsrp_std_db": 8.843,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.16_14.23.32.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2019.12.17_07.32.39.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.01.16_07.26.43.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Download/Driving/B_2020.02.13_13.03.24.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Download/Static/B_2020.01.16_10.43.34.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_07.27.57.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.27_16.33.16.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": null
+    },
+    {
+      "regime": "Static-to-Driving",
+      "route_id": "R4_X1",
+      "scale_mbps_per_unit": 1.1717,
+      "train_mean_agg_mbps": 41.011,
+      "test_mean_agg_mbps": 48.234,
+      "test_max_agg_mbps": 316.029,
+      "test_mean_rsrp_std_db": 10.483,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.02.13_15.02.01.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_10.14.25.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_12.05.29.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_14.53.29.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.20_16.55.16.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_07.59.06.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_09.44.52.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": [
+        {
+          "file": "Download/Static/B_2020.02.13_13.57.29.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.23_10.30.35.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_08.59.40.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_10.54.39.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.06_09.55.13.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.16_13.03.47.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.26_08.02.38.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        }
+      ]
+    },
+    {
+      "regime": "Static-to-Driving",
+      "route_id": "R4_X2",
+      "scale_mbps_per_unit": 1.7174,
+      "train_mean_agg_mbps": 60.11,
+      "test_mean_agg_mbps": 48.807,
+      "test_max_agg_mbps": 110.788,
+      "test_mean_rsrp_std_db": 8.492,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.02.14_07.29.00.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_17.18.56.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.29_09.37.23.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.29_13.05.25.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_14.33.25.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_15.38.35.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_16.15.17.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        }
+      ],
+      "train_override_chunks": [
+        {
+          "file": "Download/Static/B_2020.02.27_18.39.27.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.05_14.55.57.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_09.55.13.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_11.40.29.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.28_08.02.19.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.11.26_13.50.48.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.11.28_09.21.45.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        }
+      ]
+    },
+    {
+      "regime": "Static-to-Driving",
+      "route_id": "R4_X3",
+      "scale_mbps_per_unit": 3.2709,
+      "train_mean_agg_mbps": 114.482,
+      "test_mean_agg_mbps": 23.229,
+      "test_max_agg_mbps": 145.576,
+      "test_mean_rsrp_std_db": 8.139,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.16_07.22.43.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.02_07.26.15.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.03_07.29.22.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.03_13.58.03.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.22_07.30.04.csv",
+          "chunk_idx": 1,
+          "rows": [
+            480,
+            960
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.23_13.28.26.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.25_07.25.43.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        }
+      ],
+      "train_override_chunks": [
+        {
+          "file": "Download/Static/B_2020.01.16_10.43.34.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.23_10.30.35.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_08.59.40.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_10.54.39.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.03_08.02.05.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.04_12.46.14.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.06_09.55.13.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        }
+      ]
+    },
+    {
+      "regime": "Static-to-Driving",
+      "route_id": "R4_X4",
+      "scale_mbps_per_unit": 2.7052,
+      "train_mean_agg_mbps": 94.684,
+      "test_mean_agg_mbps": 51.866,
+      "test_max_agg_mbps": 263.643,
+      "test_mean_rsrp_std_db": 8.146,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.16_14.23.32.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.04_07.26.30.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.06_07.31.16.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.06_11.49.24.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.25_15.34.34.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_07.29.24.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_09.53.40.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        }
+      ],
+      "train_override_chunks": [
+        {
+          "file": "Download/Static/B_2020.02.13_13.57.29.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_09.55.13.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_11.40.29.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.23_10.30.35.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.26_08.02.38.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.28_08.02.19.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.11.26_13.50.48.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        }
+      ]
+    },
+    {
+      "regime": "Static-to-Driving",
+      "route_id": "R4_X5",
+      "scale_mbps_per_unit": 2.4521,
+      "train_mean_agg_mbps": 85.823,
+      "test_mean_agg_mbps": 39.926,
+      "test_max_agg_mbps": 225.156,
+      "test_mean_rsrp_std_db": 12.598,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.17_07.32.39.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_07.27.57.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_14.53.29.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.29_09.37.23.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_15.02.50.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.27_07.29.47.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.27_16.33.16.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        }
+      ],
+      "train_override_chunks": [
+        {
+          "file": "Download/Static/B_2020.02.27_18.39.27.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_08.59.40.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_10.54.39.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_09.55.13.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.11.28_09.21.45.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.03_08.02.05.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.04_12.46.14.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        }
+      ]
+    },
+    {
+      "regime": "Static-to-Driving",
+      "route_id": "R4_X6",
+      "scale_mbps_per_unit": 3.4701,
+      "train_mean_agg_mbps": 121.454,
+      "test_mean_agg_mbps": 7.028,
+      "test_max_agg_mbps": 40.815,
+      "test_mean_rsrp_std_db": 10.822,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.02.13_13.03.24.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.03_13.58.03.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.04_07.26.30.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.06_07.31.16.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.20_16.55.16.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_07.59.06.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_14.33.25.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        }
+      ],
+      "train_override_chunks": [
+        {
+          "file": "Download/Static/B_2020.01.16_10.43.34.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_11.40.29.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.23_10.30.35.csv",
+          "chunk_idx": 6,
+          "rows": [
+            2880,
+            3360
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_08.59.40.csv",
+          "chunk_idx": 6,
+          "rows": [
+            2880,
+            3360
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.06_09.55.13.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.26_08.02.38.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.28_08.02.19.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        }
+      ]
+    },
+    {
+      "regime": "Static-to-Driving",
+      "route_id": "R4_X7",
+      "scale_mbps_per_unit": 0.9713,
+      "train_mean_agg_mbps": 33.994,
+      "test_mean_agg_mbps": 63.214,
+      "test_max_agg_mbps": 393.735,
+      "test_mean_rsrp_std_db": 7.864,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2020.02.13_15.02.01.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.06_11.49.24.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.28_14.53.29.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/animated-AdventureTime/B_2019.11.29_09.37.23.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Driving/animated-RickandMorty/B_2019.11.21_15.38.35.csv",
+          "chunk_idx": 2,
+          "rows": [
+            960,
+            1440
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.23_13.28.26.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.25_07.25.43.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        }
+      ],
+      "train_override_chunks": [
+        {
+          "file": "Download/Static/B_2020.02.13_13.57.29.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_10.54.39.csv",
+          "chunk_idx": 6,
+          "rows": [
+            2880,
+            3360
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_09.55.13.csv",
+          "chunk_idx": 6,
+          "rows": [
+            2880,
+            3360
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/animated-Ninjago/B_2020.01.06_11.40.29.csv",
+          "chunk_idx": 6,
+          "rows": [
+            2880,
+            3360
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.03_08.02.05.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.04_12.46.14.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.06_09.55.13.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        }
+      ]
+    },
+    {
+      "regime": "Static-to-Driving",
+      "route_id": "R4_X8",
+      "scale_mbps_per_unit": 2.6159,
+      "train_mean_agg_mbps": 91.556,
+      "test_mean_agg_mbps": 28.898,
+      "test_max_agg_mbps": 288.567,
+      "test_mean_rsrp_std_db": 8.759,
+      "eval_chunks": [
+        {
+          "file": "Download/Driving/B_2019.12.16_14.23.32.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.03_13.58.03.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.04_07.26.30.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Driving/Season3-TheExpanse/B_2019.12.06_07.31.16.csv",
+          "chunk_idx": 4,
+          "rows": [
+            1920,
+            2400
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_09.53.40.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.26_15.02.50.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        },
+        {
+          "file": "Netflix/Driving/Season3-StrangerThings/B_2019.11.27_07.29.47.csv",
+          "chunk_idx": 3,
+          "rows": [
+            1440,
+            1920
+          ]
+        }
+      ],
+      "train_override_chunks": [
+        {
+          "file": "Download/Static/B_2020.02.27_18.39.27.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2019.12.23_10.30.35.csv",
+          "chunk_idx": 7,
+          "rows": [
+            3360,
+            3840
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_08.59.40.csv",
+          "chunk_idx": 7,
+          "rows": [
+            3360,
+            3840
+          ]
+        },
+        {
+          "file": "Amazon_Prime/Static/Season3-TheExpanse/B_2020.01.03_10.54.39.csv",
+          "chunk_idx": 7,
+          "rows": [
+            3360,
+            3840
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.26_08.02.38.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Netflix/Static/animated-RickandMorty/B_2019.11.28_08.02.19.csv",
+          "chunk_idx": 5,
+          "rows": [
+            2400,
+            2880
+          ]
+        },
+        {
+          "file": "Netflix/Static/Season3-StrangerThings/B_2019.12.03_08.02.05.csv",
+          "chunk_idx": 6,
+          "rows": [
+            2880,
+            3360
+          ]
+        }
+      ]
+    }
+  ]
+}
