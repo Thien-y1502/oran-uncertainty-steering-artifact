@@ -1,0 +1,29 @@
+{
+  "paper": "02_Interaction-Conditioned_Uncertainty-Aware",
+  "trace_steps_verified": 124,
+  "n_methods_verified": 8,
+  "archived_real_5g_key_metrics": {
+    "Bilinear-ICUA_utility": 7.7977,
+    "ACI-Conformal_utility": 11.4265,
+    "Bilinear-ICUA_v_any": 0.4519,
+    "ACI-Conformal_v_any": 0.2366
+  },
+  "sklearn_real_5g_r2d1_pipeline": {
+    "bilinear_svd_ridge_mae_mbps": 27.6727,
+    "bilinear_svd_ridge_rmse_mbps": 35.687,
+    "additive_ridge_mae_mbps": 28.0338,
+    "additive_ridge_rmse_mbps": 36.6984,
+    "mlp_regressor_mae_mbps": 26.6728,
+    "mlp_regressor_rmse_mbps": 35.919,
+    "online_aci_empirical_coverage": 0.86,
+    "online_aci_mean_margin_mbps": 52.8533,
+    "archived_r2d1_aci_coverage": 0.8952,
+    "archived_r2d1_excess_bil_sum_mbps": 1390.576,
+    "archived_r2d1_excess_aci_sum_mbps": 1317.92
+  },
+  "outputs": [
+    "outputs_cpu\\oran_5g_sklearn_repro.png",
+    "outputs_cpu\\oran_5g_sklearn_repro.pdf"
+  ],
+  "runtime_seconds": 1.016
+}

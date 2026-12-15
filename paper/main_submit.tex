@@ -1,0 +1,735 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{booktabs,multirow,array,tabularx,graphicx}
+\usepackage{cite,algorithm,algpseudocode,microtype,url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}{Remark}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\CVaR}{CVaR}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\bil}{\mathrm{BIL}}
+\newcommand{\add}{\mathrm{ADD}}
+\renewcommand{\IEEEkeywordsname}{Index Terms}
+\begin{document}
+\title{Interaction-Conditioned Uncertainty-Aware Traffic Steering for Open Radio Access Networks}
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Nguyen Minh Tuan}
+\IEEEauthorblockA{
+\textit{Quantum Intelligence Algorithms Laboratory}\\
+\textit{Department of Information Security,}\\
+\textit{Faculty of Information Technology,}\\
+\textit{Posts and Telecommunications Institute of Technology,}\\
+Ho Chi Minh City, 70000, Viet Nam\\
+minhtuan@ptit.edu.vn
+}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Bui Phi Hung}
+\IEEEauthorblockA{
+\textit{Quantum Intelligence Algorithms Laboratory}\\
+\textit{Department of Information Security,}\\
+\textit{Faculty of Information Technology,}\\
+\textit{Posts and Telecommunications Institute of Technology,}\\
+Ho Chi Minh City, 70000, Viet Nam\\
+n23dcat028@student.ptithcm.edu.vn
+}
+}
+\maketitle
+\begin{abstract}
+Traffic steering in open radio access networks (O-RAN) requires resource-allocation decisions before the next traffic state is observed. Forecast uncertainty, radio-capacity variation, and action smoothing therefore interact directly at the boundary between demand prediction and constrained control. An interaction-conditioned steering controller is analyzed using a normalized low-rank bilinear representation of demand history and radio--action context, residual-quantile uncertainty buffers, uncertainty-dependent trust weighting, and capped-simplex allocation. Formal analysis characterizes the feasible capped simplex, the minimax relative-cap fallback under infeasibility, and an exact paired reward--excess decomposition. A conditional aggregate-demand safety theorem also proves why local cellwise share caps cannot prevent overload. Across 128 held-out synthetic shift episodes, the baseline bilinear controller attains mean utility 28.2938, outperforming static (27.0248) and multilayer-perceptron (26.5697) controls while trailing a matched additive policy (28.3202). Controlled factorial isolation confirms that decision-layer scoring and shield geometry, rather than bilinear feature multiplication, govern performance. Validation on 32 strictly timestamp-disjoint seven-cell routes built from 83 commercial Irish 5G production traces exposes the local-cap failure mode in practice: baseline local-cap steering incurs 45.19\% any-cell overload and 7.80 normalized utility. Upgrading the same forecasting pipeline with online adaptive conformal inference (ACI) aggregate-demand caps cuts any-cell overload nearly in half to 23.66\% ($p=1.17\times 10^{-6}$) and raises utility to 11.43 ($+3.63$, $p=4.66\times 10^{-10}$). Throughput delivery rises from 73.85\% to 78.13\% ($+4.48$~Mbps), handover churn drops by half, and online aggregate coverage stays at 94.10\%. The ACI shield runs 20 times faster (0.255~ms vs.\ 5.124~ms) than an exact conditional value-at-risk (CVaR) linear program. Extreme 5G bursts exceeding total cluster capacity still trigger unavoidable deficit, confirming the joint need for online conformal recalibration and admission control.
+\end{abstract}
+\begin{IEEEkeywords}
+Open radio access network, O-RAN, traffic steering, low-rank bilinear interactions, adaptive conformal inference, conditional value-at-risk, capped-simplex projection, real 5G traces, uncertainty-aware control.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Traffic steering in cellular radio access networks presents a direct operational problem: offered load arriving across multiple base-station cells must be distributed among available radio resources before future demand is realized. The right split depends on the joint behavior of imminent traffic demand, time-varying radio quality, heterogeneous cell capacities, and the switching penalty incurred when changing allocation away from the preceding step. When traffic surges coincide with radio fading, static or forecast-only policies overload individual cells even while spare capacity exists elsewhere. Open radio access network (O-RAN) architectures expose programmable near-real-time radio intelligent controller (Near-RT RIC) loops through the E2 interface, making lightweight uncertainty-aware steering policies directly relevant to xApp design \cite{lacava2024,bonati2023,kavehmadavani2024}.
+
+Recent O-RAN traffic-steering studies span deep reinforcement learning, hybrid rule-and-learning policies, graph representation models, and predictive resource orchestration \cite{sharma2026,henna2026,yan2025,ren2026}, alongside multivariate probabilistic forecasting and conformal calibration for wireless networks \cite{kasuluru2026,yoo2026,dang2026}. Yet two core empirical gaps recur across learning-based steering papers. First, evaluations often rely solely on smooth synthetic traffic generators without commercial cellular bursts or vehicular radio fading. Second, component gains are rarely separated across the forecasting head, the uncertainty calibrator, and the constrained projection layer under matched information budgets.
+
+This work examines an interaction-conditioned uncertainty-aware steering architecture built on a normalized low-rank bilinear predictor of demand history and radio--action context. The architecture pairs that predictor with residual uncertainty radii, trust-weighted scoring, temporal smoothing, and relative-entropy capped-simplex projection. Rather than treating the full pipeline as a black box, the study pairs exact optimization analysis with two complementary benchmarks. The first is a controlled 128-episode synthetic shift protocol, and the second is a zero-leakage benchmark built from 83 real commercial Irish 5G production traces spanning static and driving mobility up to 105~km/h \cite{raca2020}. Furthermore, the baseline local-cap controller is tested head-to-head against modern uncertainty-aware and risk-averse comparators sharing identical predictive inputs. Those comparators include online adaptive conformal inference (ACI) aggregate-cap steering \cite{gibbs2021}, exact conditional value-at-risk (CVaR) stochastic linear programming \cite{rockafellar2000,rockafellar2002}, exact certainty-equivalent forecast-only optimization, unconditioned static-margin control, and a zero-training exponential-smoothing conservative-cap heuristic.
+
+Four concrete contributions define this study. First, the complete low-rank bilinear predictor, uncertainty buffer, trust mixture, and capped-simplex steering policy are specified at the exact equation level with full parity between mathematical formulation and executable code. Second, eight formal statements establish the exact capped-simplex feasibility rule, the relative-entropy waterfilling solution, the minimax relative-cap fallback under infeasibility, and the concavity and paired excess-load decomposition of the steering objective. Those results also establish the unavoidable capacity-deficit floor and the conditional aggregate-demand safety theorem proving why cellwise local share caps fail under unobserved aggregate load. Third, controlled factorial isolation on 128 synthetic episodes separates predictor representation from decision-layer control. That isolation shows honestly that bilinear multiplication does not independently outperform a matched additive predictor, whereas aggregate-demand cap shielding raises utility and reduces overload across every shift regime. Fourth, chronologically disjoint evaluation across 32 multi-cell real 5G production routes confirms the exact local-cap failure mode under commercial bursts and vehicular RSRP fading. The benchmark quantifies exact throughput, service-level agreement (SLA), handover-churn, calibration, and runtime trade-offs among ACI, CVaR, certainty-equivalent, and heuristic controllers, while exposing the extreme-burst regime where aggregate demand exceeds total cluster capacity.
+
+\section{Related Work and Positioning}
+\subsection{Traffic Steering and O-RAN Control}
+Programmable O-RAN platforms separate intelligence training from near-real-time execution. OpenRAN Gym supplies an experimental environment for data collection and policy testing \cite{bonati2023}, and ns-O-RAN couples the ns-3 simulator with a Near-RT RIC to execute user-level handover xApps \cite{lacava2024}. Multi-timescale steering in \cite{kavehmadavani2024} combines recurrent forecasting, heuristics, and multi-agent deep reinforcement learning across RIC loops. Hybrid protocol-aware switching between rule-based and learned policies appears in \cite{sharma2026,sharma2025}, whereas hypergraph-based and graph-based xApps target higher-order multi-cell interactions and slice-sensitive allocation \cite{henna2026,yan2025}.
+
+Prediction-assisted orchestration has expanded rapidly across wireless resource control. The survey in \cite{dang2026} documents forecast-then-act pipelines and inconsistent evaluation conventions across Open RAN studies. Recent systems explore multivariate probabilistic forecasting for O-RAN resource planning \cite{kasuluru2026}, digital-twin multi-timescale scheduling \cite{ren2026}, and integrated access-and-backhaul allocation \cite{topcu2025}. Other studies address service-aware medium-access control \cite{anand2026}, fuzzy-logic slicing \cite{ertugrul2026}, and vehicular joint communication--computing steering \cite{balfaqih2026}. Additional O-RAN studies examine energy-saving rApps \cite{liang2026,kim2026,leonelli2025}, hierarchical RIC steering \cite{riggio2026}, and reinforcement-learning traffic steering \cite{truong2026,ngo2025,lotfi2025}. Related lines study xApp conflict mitigation \cite{wadud2026}, multi-slice allocation \cite{dora2025,tan2025}, and QoE-driven RAN control \cite{singh2026}. None of these works isolates the mathematical boundary between cellwise local share caps and aggregate-demand conformal shields under paired synthetic and real commercial 5G traces.
+
+\subsection{Conformal Calibration, Tail Risk, and Bilinear Structure}
+Distribution-free uncertainty quantification under shift relies on weighted conformal prediction \cite{tibshirani2019}, online adaptive conformal inference (ACI) \cite{gibbs2021}, multi-source transport \cite{liu2024}, Wasserstein regularization \cite{xu2025}, and context-dependent wireless calibration \cite{yoo2026}. In stochastic optimization, conditional value-at-risk (CVaR) provides a coherent convex tail-risk formulation solvable exactly by linear programming \cite{rockafellar2000,rockafellar2002}. On the representation side, low-rank singular-value projections and ridge regression offer transparent pairwise coupling \cite{golub2013,hoerl1970}. Prior bilinear neural studies by Nguyen Minh Tuan and collaborators address medical prediction and nonlinear partial differential equations \cite{tuanKOA2026,tuanZAMP2025}. Related adaptation studies analyze heterogeneous cache smoothing \cite{hungSG2026}, federated summary communication \cite{fedpuc2026}, and failure boundaries of rigid priors \cite{tuanwave2026}. Those works motivate structured low-rank interactions and explicit failure-boundary reporting without supplying radio-resource safety guarantees.
+
+To ground real-world validation, public commercial 5G trace repositories measure client throughput together with physical channel indicators such as reference signal received power (RSRP), signal-to-noise ratio, and vehicle speed \cite{raca2020}. The positioning matrix in Table~\ref{tab:closest-work} compares the present study against the closest technical directions across modeling mechanism, calibration target, and empirical evidence.
+
+\begin{table*}[ht!]
+\caption{Selected Closest Technical Directions and Positioning of the Present Study}
+\label{tab:closest-work}\centering\footnotesize
+\begin{tabular}{@{}p{.19\textwidth}p{.34\textwidth}p{.40\textwidth}@{}}\toprule
+Reference & Core modeling mechanism and reported evidence & Relationship to the present study\\\midrule
+Kavehmadavani et al. (2024) \cite{kavehmadavani2024} & Multi-timescale LSTM prediction, heuristics, and multi-agent DRL & Predictive-control precedent; distinct action space without aggregate-cap theorems\\
+Sharma and Liu (2026) \cite{sharma2026} & Protocol-aware rule/RL switching for association and handover in ns-3 O-RAN & Direct signaling model; does not isolate local vs.\ aggregate uncertainty caps\\
+Henna and Rathnayake (2026) \cite{henna2026} & Hypergraph representation xApp for closed-loop O-RAN traffic steering & Interaction-learning comparator at a distinct topology representation\\
+Kasuluru et al. (2026) \cite{kasuluru2026} & Cloud-native multivariate probabilistic forecasting for O-RAN allocation & Probabilistic forecasting precedent; lacks paired CVaR/ACI shield comparison\\
+Yoo et al. (2026) \cite{yoo2026} & Meta-learned context-dependent conformal calibration for wireless AI & Calibration precedent; present work maps online ACI directly to capacity caps\\
+Gibbs and Cand\`es (2021) \cite{gibbs2021} & Online adaptive conformal inference under arbitrary distribution shift & Directly implemented here to operationalize Theorem~\ref{thm:agg-safety} aggregate caps\\
+Rockafellar and Uryasev \cite{rockafellar2000,rockafellar2002} & Convex linear-programming optimization of conditional value-at-risk & Implemented here as an exact tail-risk stochastic steering benchmark\\
+Raca et al. (2020) \cite{raca2020} & Commercial Irish 5G production traces (83 static and driving sessions) & Provides 32 timestamp-disjoint seven-cell real 5G validation routes here\\
+Present study & Bilinear SVD-Ridge, capped-simplex theory, factorial isolation, real 5G + ACI/CVaR & Unifies formal safety geometry with paired synthetic and real commercial 5G tests\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{System Model and Decision Objective}
+\subsection{Radio Observations, Capacities, and Actions}
+Consider a cluster of $K$ radio cells indexed by $i\in\{1,\ldots,K\}$ at discrete Near-RT RIC decision steps $t$. Cell-local offered demand is $d_{t,i}\ge 0$, and the observed radio indicator is $r_{t,i}\in[0,1]$. Aggregate offered demand for the upcoming interval is defined in Equation~\eqref{eq:total-load} as
+\begin{equation}\label{eq:total-load}
+D_{t+1}=\sum_{j=1}^{K}d_{t+1,j}.
+\end{equation}
+A steering policy selects a continuous traffic split $a_t\in\Delta_K$ on the unit simplex defined in Equation~\eqref{eq:simplex}:
+\begin{equation}\label{eq:simplex}
+\Delta_K=\{a\in\R_+^K:\one^{\mathsf T}a=1\}.
+\end{equation}
+The executed load routed to cell $i$ during interval $t+1$ is
+\begin{equation}\label{eq:executed-load}
+\ell_{t+1,i}=a_{t,i}D_{t+1}.
+\end{equation}
+This continuous aggregate traffic-splitting abstraction captures flow-level steering across a multi-cell cluster, while abstracting away discrete per-user handover signaling and packet-level scheduling. Each cell has a radio-modulated capacity proxy
+\begin{equation}\label{eq:capacity}
+C_{t,i}=c_{0,i}(\kappa+r_{t,i}),\qquad \kappa=0.25,
+\end{equation}
+where Equation~\eqref{eq:capacity} sets $c_{0,i}=c_0=6.5$ in simulator units for the homogeneous synthetic benchmark. Heterogeneous macro/mid/small cell tiers use $c_{0,i}=c_0 w_i$ in megabits per second (Mbps), calibrated strictly on training-window statistics for the real 5G benchmark.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig1.pdf}
+\caption{End-to-end Near-RT RIC xApp forecasting and steering process on real commercial 5G traces. Panel~(a) plots realized commercial 5G demand $D_t$ against cluster capacity $\sum C_{t,i}$; Panel~(b) details the three-step causal pipeline combining low-rank bilinear SVD-Ridge forecasting, online Adaptive Conformal Inference (ACI) calibration, and Theorem~\ref{thm:agg-safety} aggregate-cap shielding; Panel~(c) summarizes measured SLA violation rates across 32 timestamp-disjoint commercial routes, where ACI shielding cuts violations by $21.5$~percentage points relative to local caps at $94.1\%$ coverage and $0.25$~ms latency.}
+\label{fig:architecture}
+\end{figure*}
+
+Served load on cell $i$ is $s_{t+1,i}=\min\{\ell_{t+1,i},C_{t,i}\}$ and excess overload is $e_{t+1,i}=(\ell_{t+1,i}-C_{t,i})_+$, where $(x)_+=\max\{0,x\}$. Every evaluated controller is scored under the identical per-step utility in Equation~\eqref{eq:utility}:
+\begin{align}\label{eq:utility}
+R_{t+1}(a_t)={}&\sum_{i=1}^{K}s_{t+1,i}
+-\lambda_o\sum_{i=1}^{K}e_{t+1,i} \notag\\
+&-\lambda_s\lVert a_t-a_{t-1}\rVert_1,
+\quad \lambda_o=1.2,\quad \lambda_s=0.04,
+\end{align}
+combining served throughput, overload penalty, and $\ell_1$ allocation switching (handover churn). Two distinct SLA violation metrics are tracked separately. The overloaded-cell fraction is
+\begin{equation}\label{eq:cellviolation}
+V^{\mathrm{cell}}_{t+1}=\frac{1}{K}\sum_{i=1}^{K}\one\{\ell_{t+1,i}>C_{t,i}\},
+\end{equation}
+whereas the any-cell SLA violation indicator equals Equation~\eqref{eq:anyviolation}:
+\begin{equation}\label{eq:anyviolation}
+V^{\mathrm{any}}_{t+1}=\one\{\exists i:\ell_{t+1,i}>C_{t,i}\}.
+\end{equation}
+For $K>1$, Equations~\eqref{eq:cellviolation} and \eqref{eq:anyviolation} satisfy $V^{\mathrm{cell}}\le V^{\mathrm{any}}\le\min\{1,KV^{\mathrm{cell}}\}$ and must never be mixed across baselines.
+
+\subsection{Information Boundary and Empirical Objective}
+At decision time $t$, every causal controller observes only past demands $d_{t-W},\ldots,d_{t-1}$, current radio quality $r_t$, previous allocation $a_{t-1}$, and completed residuals from earlier steps. Future demand $d_{t+1}$ in Equation~\eqref{eq:total-load} remains strictly unobserved. Because the training predictor targets $d_{t+1}$ while the baseline online residual tracks contemporaneous $| \hat d_t - d_t |$, the study explicitly separates same-time coverage from prospective next-step coverage and aggregate-demand bound coverage. Over $T$ held-out decision steps, a policy $\pi$ mapping decision history $\cH_t$ to $\Delta_K$ from Equation~\eqref{eq:simplex} is evaluated by empirical average utility in Equation~\eqref{eq:objective}:
+\begin{equation}\label{eq:objective}
+\widehat J_T(\pi)=\frac{1}{T}\sum_{t\in\mathcal T}R_{t+1}\bigl(\pi(\cH_t)\bigr).
+\end{equation}
+
+\section{Interaction-Conditioned Forecasting and Risk-Aware Steering}
+\subsection{Low-Rank Bilinear and Matched Additive Predictors}
+For history window $W=8$ and $K=7$ cells, the history and radio--action context vectors at step $t$ are defined in Equation~\eqref{eq:features}:
+\begin{align}\label{eq:features}
+h_t &=\operatorname{vec}[d_{t-W},d_{t-W+1},\ldots,d_{t-1}]\in\R^{56},\notag\\
+c_t &=[r_t^{\mathsf T},a_{t-1}^{\mathsf T}]^{\mathsf T}\in\R^{14}.
+\end{align}
+Collected over $N=86$ nominal training windows ($t_n\in\{8,\ldots,93\}$) with uniform training context $a_{t-1}=K^{-1}\one$, the supervised target matrix $Y\in\R^{N\times 7}$ uses next-step demands as in Equation~\eqref{eq:labels}:
+\begin{equation}\label{eq:labels}
+Y_{n,:}=d_{t_n+1}^{\mathsf T},\qquad t_n\in\{8,\ldots,93\}.
+\end{equation}
+To compress the $56\times 14=784$ pairwise interactions into $r=8$ coordinates, stabilized $\ell_2$ normalization is applied in Equation~\eqref{eq:normalization}:
+\begin{equation}\label{eq:normalization}
+\bar h=\frac{h}{\|h\|_2+\epsilon},\qquad
+\bar c=\frac{c}{\|c\|_2+\epsilon},\qquad \epsilon=10^{-6}.
+\end{equation}
+Applying centered training-set singular value decompositions (SVD) to $H_c=H-\one\bar H$ and $C_c=C-\one\bar C$ yields Equation~\eqref{eq:svd}:
+\begin{equation}\label{eq:svd}
+H_c=P_h\Sigma_h Q_h^{\mathsf T},\qquad C_c=P_c\Sigma_c Q_c^{\mathsf T},
+\end{equation}
+whose leading $r=8$ right singular vectors form $U\in\R^{56\times 8}$ and $V\in\R^{14\times 8}$. The factored interaction vector in Equation~\eqref{eq:bilinear-core} and coordinate expansion in Equation~\eqref{eq:rank-one} follow directly from Equations~\eqref{eq:normalization} and \eqref{eq:svd}:
+\begin{align}\label{eq:bilinear-core}
+z_t &=(U^{\mathsf T}\bar h_t)\odot(V^{\mathsf T}\bar c_t),\\
+z_{t,j} &=(u_j^{\mathsf T}\bar h_t)(v_j^{\mathsf T}\bar c_t)=\bar h_t^{\mathsf T}(u_jv_j^{\mathsf T})\bar c_t.\label{eq:rank-one}
+\end{align}
+A scalar input gate modulates $z_t$ via the mean raw feature level in Equation~\eqref{eq:gate}:
+\begin{align}\label{eq:gate}
+m_t &=\frac{1}{WK+2K}\one^{\mathsf T}[h_t;c_t],\notag\\
+\gamma_t &=\sigma\bigl(\operatorname{clip}(m_t,-15,15)\bigr),\quad \sigma(x)=\frac{1}{1+e^{-x}},\notag\\
+\widetilde z_t &=\gamma_t z_t.
+\end{align}
+Concatenating raw views and gated interactions produces the 78-dimensional feature vector $\phi_t$ in Equation~\eqref{eq:design}, fitted by ridge regression in Equation~\eqref{eq:ridge}:
+\begin{align}\label{eq:design}
+\phi_t &=[h_t^{\mathsf T},c_t^{\mathsf T},\widetilde z_t^{\mathsf T}]^{\mathsf T}\in\R^{78},\\
+\widehat B &=\argmin_{B,b}\sum_{n=1}^{N}\|Y_n-B^{\mathsf T}\phi_n-b\|_2^2+\alpha\|B\|_F^2,\quad \alpha=2.\label{eq:ridge}
+\end{align}
+Conditional on $\gamma_t$, the bilinear contribution for target cell $i$ with interaction weight block $b_{z,i}\in\R^r$ equals Equation~\eqref{eq:bil-matrix}:
+\begin{equation}\label{eq:bil-matrix}
+b_{z,i}^{\mathsf T}\widetilde z_t=\gamma_t\bar h_t^{\mathsf T}\bigl[U\diag(b_{z,i})V^{\mathsf T}\bigr]\bar c_t.
+\end{equation}
+Applying componentwise positivity clipping in Equation~\eqref{eq:bil-pred} and an autoregressive forecast blend in Equation~\eqref{eq:forecastblend} gives the executed one-step demand forecast:
+\begin{align}\label{eq:bil-pred}
+f_{\bil}(h_t,c_t) &=\max\{0.1\one,\widehat B^{\mathsf T}\phi_t+\hat b\},\\
+\widehat d_t &=0.25\,d_{t-1}+0.75\,f_{\bil}(h_t,c_t).\label{eq:forecastblend}
+\end{align}
+As illustrated in Figure~\ref{fig:architecture}, the overall Near-RT RIC xApp couples this forecasting block with causal calibration and constrained traffic splitting. To test whether multiplicative features yield an independent gain, the matched additive comparator replaces $\phi_t$ in Equation~\eqref{eq:design} with the 70-dimensional vector in Equation~\eqref{eq:additive-pred}:
+\begin{equation}\label{eq:additive-pred}
+\phi_t^{\add}=[h_t^{\mathsf T},c_t^{\mathsf T}]^{\mathsf T}\in\R^{70},
+\end{equation}
+while keeping the same training windows, ridge penalty, clipping, and autoregressive blend. As shown in Figure~\ref{fig:bilinear}, the coupled forecasting, online calibration, and aggregate-cap shielding stages evolve step by step along a real commercial 5G traffic trace.
+
+\subsection{Baseline Local-Cap Uncertainty-Aware Steering}
+Over the 20 nominal calibration indices $\mathcal C=\{95,\ldots,114\}$, the baseline uncertainty radius initializes from the empirical $0.99$ quantile in Equation~\eqref{eq:qinitial}. During execution, the radius updates causally over the last at most 40 completed residuals $\mathcal E_t$ via Equation~\eqref{eq:qt}:
+\begin{align}\label{eq:qinitial}
+q_{0,i} &=\operatorname{Q}_{.99}\bigl(\{|f_{\bil}(h_t,c_t)_i-d_{t,i}|:t\in\mathcal C\}\bigr),\\
+q_{t,i} &=\max\Bigl\{q_{0,i},\operatorname{Q}_{.99}\bigl(\{|\hat d_{s,i}-d_{s,i}|:s\in\mathcal E_t\}\bigr)\Bigr\}.\label{eq:qt}
+\end{align}
+An uncertainty-dependent trust multiplier is computed in Equation~\eqref{eq:trust}:
+\begin{equation}\label{eq:trust}
+\tau_t=0.65+0.35\exp\left(-\frac{1}{K}\sum_{i=1}^{K}q_{t,i}\right).
+\end{equation}
+With conservative cell demand $b_{t,i}$ in Equation~\eqref{eq:robust-demand}, the interaction-conditioned steering score combines geometric and additive capacity-to-demand terms in Equation~\eqref{eq:rawscore} before trust mixing in Equation~\eqref{eq:trustscore} and temporal smoothing in Equation~\eqref{eq:smoothing}:
+\begin{align}\label{eq:robust-demand}
+b_{t,i} &=\hat d_{t,i}+q_{t,i}+0.1,\\
+g_{t,i} &=\sqrt{\frac{C_{t,i}}{b_{t,i}}},\qquad h_{t,i}^{\mathrm{score}}=0.55\,C_{t,i}+\frac{0.45}{b_{t,i}},\notag\\
+s_{t,i} &=0.20\,g_{t,i}+0.80\,h_{t,i}^{\mathrm{score}},\label{eq:rawscore}\\
+x_{t,i} &=\tau_t s_{t,i}+(1-\tau_t)\frac{1}{\hat d_{t,i}+0.1},\label{eq:trustscore}\\
+\widetilde a_t &=\mathcal N\bigl(0.62\,\mathcal N(x_t)+0.38\,a_{t-1}\bigr),\label{eq:smoothing}
+\end{align}
+where $\mathcal N(x)=x/(\one^{\mathsf T}x)$. The matched additive control drops the $0.20\,g_{t,i}$ term and sets $s_{t,i}=h_{t,i}^{\mathrm{score}}$. The baseline local share cap is
+\begin{equation}\label{eq:upper}
+u_{t,i}=\min\left\{0.98,\frac{C_{t,i}}{\max\{\hat d_{t,i}+q_{t,i},10^{-6}\}}\right\}.
+\end{equation}
+Given positive caps $u_t$, the capped simplex is defined in Equation~\eqref{eq:capset}:
+\begin{equation}\label{eq:capset}
+\cF(u_t)=\{a\in\Delta_K:a_i\le u_{t,i}\ \forall i\}.
+\end{equation}
+Whenever $\sum_i u_{t,i}\ge 1$, the action solves the relative-entropy projection in Equation~\eqref{eq:klprojection} via 60-iteration scalar bisection. When $\sum_i u_{t,i}<1$, the controller falls back to $a_{t,i}=u_{t,i}/(\one^{\mathsf T}u_t)$:
+\begin{equation}\label{eq:klprojection}
+a_t=\argmin_{a\in\cF(u_t)}\KL(a\|\widetilde a_t),\qquad \KL(a\|x)=\sum_{i=1}^{K}a_i\log\frac{a_i}{x_i}.
+\end{equation}
+Algorithm~\ref{alg:steering} summarizes this steering loop, showing both the baseline local cap and the adaptive conformal aggregate cap introduced next.
+
+\begin{algorithm}[ht!]
+\caption{Uncertainty-Aware Capped-Simplex O-RAN Steering (Local vs.\ ACI Aggregate Cap)}
+\label{alg:steering}
+\begin{algorithmic}[1]
+\Require Fitted $U,V,\hat B,\hat b$, nominal $q_0$, ACI state $\alpha_t$, history $h_t$, radio $r_t$, previous $a_{t-1}$, causal residuals
+\State Predict $\hat d_t$ via Equations~\eqref{eq:features}--\eqref{eq:forecastblend} and set $\hat D_t=\sum_i \hat d_{t,i}$
+\State Update $q_t$ via \eqref{eq:qt}, trust $\tau_t$ via \eqref{eq:trust}, and smoothed proposal $\widetilde a_t$ via \eqref{eq:robust-demand}--\eqref{eq:smoothing}
+\If{Baseline local-cap mode}
+\State Set $u_{t,i}$ via Equation~\eqref{eq:upper}
+\Else \Comment{ACI aggregate-cap mode (Theorem~\ref{thm:agg-safety})}
+\State Update $\alpha_t$ causally on realized $D_t$ via Equation~\eqref{eq:aci-update}
+\State Compute $\overline D_t^{\mathrm{ACI}}$ and aggregate cap $u_{t,i}^{\mathrm{ACI}}$ via Equation~\eqref{eq:aci-cap}
+\EndIf
+\If{$\sum_i u_{t,i}\ge 1$}
+\State $a_{t,i}\gets\min\{u_{t,i},\widetilde a_{t,i}/\lambda\}$ with $\sum_i a_{t,i}=1$ (Proposition~\ref{prop:kl})
+\Else
+\State $a_t\gets u_t/(\one^{\mathsf T}u_t)$ \Comment{Minimax fallback (Proposition~\ref{prop:infeasible})}
+\EndIf
+\State Execute $a_t$ and store $a_t$ as next $a_{t-1}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig2.pdf}
+\caption{Real-time evolution of the coupled forecasting, online calibration, and aggregate-cap steering loop on a commercial Irish 5G trace ($2$~s Near-RT RIC control steps; shaded vertical bands mark physical cluster surges where $D_{t+1}>\sum_i C_{t,i}$). Panel~(a) tracks realized demand $D_{t+1}$, bilinear forecast $\hat d_t$, and the adaptive conformal upper envelope $\overline D_t^{\mathrm{ACI}}$; Panel~(b) shows the online miscoverage level $\alpha_t$ tightening automatically during surge bursts; Panel~(c) compares cumulative SLA violations against the irreducible physical surge floor (34 steps), showing that the proposed ACI shield lowers total violations from 55 to 38 and eliminates 17 of 21 preventable non-surge violations ($-81\%$).}
+\label{fig:bilinear}
+\end{figure*}
+
+\subsection{Modern Risk-Aware Comparators: Online ACI and Exact CVaR}
+To directly test Theorem~\ref{thm:agg-safety} under nonstationary bursts and benchmark against modern uncertainty-aware control under identical predictive inputs, five matched-budget comparators are formulated.
+
+First, online Adaptive Conformal Inference (ACI) aggregate-cap steering (ACI-Conformal) applies the Gibbs--Cand\`es online miscoverage recursion \cite{gibbs2021}. The update uses strictly causal prospective aggregate residuals $r_s^{\mathrm{agg}}=D_s-\hat D_{s-1}$ observed before step $t$:
+\begin{equation}\label{eq:aci-update}
+\begin{aligned}
+\alpha_t=\operatorname{clip}\bigl(&\alpha_{t-1}+\gamma_{\mathrm{ACI}}(\alpha_{\mathrm{target}}\\
+&-\one\{D_t>\overline D_{t-1}^{\mathrm{ACI}}\}),\,0.005,\,0.50\bigr),
+\end{aligned}
+\end{equation}
+with target miscoverage $\alpha_{\mathrm{target}}=0.05$ and step size $\gamma_{\mathrm{ACI}}=0.05$. The quantile radius is $q_t^{\mathrm{ACI}}=\max\{0,\operatorname{Q}_{1-\alpha_t}(\{r_s^{\mathrm{agg}}\}_{s\in\mathcal W_t})\}$ over the rolling 40-step causal window $\mathcal W_t$. The resulting prospective aggregate bound and Theorem~\ref{thm:agg-safety} share caps are
+\begin{equation}\label{eq:aci-cap}
+\begin{aligned}
+\overline D_t^{\mathrm{ACI}} &=\max\{0.1,\hat D_t+q_t^{\mathrm{ACI}}\},\\
+u_{t,i}^{\mathrm{ACI}} &=\min\left\{0.98,\frac{C_{t,i}}{\overline D_t^{\mathrm{ACI}}}\right\},
+\end{aligned}
+\end{equation}
+which enter the exact same KL projection in Equation~\eqref{eq:klprojection} on top of the Bilinear proposal $\widetilde a_t$.
+
+Second, risk-averse CVaR stochastic steering (CVaR-Stochastic) forms $M\le 40$ empirical prospective aggregate-demand scenarios $D_t^{(m)}=\max\{0.1,\hat D_t+r_m^{\mathrm{agg}}\}$ from the identical causal residual window. The controller then solves the exact Rockafellar--Uryasev convex linear program \cite{rockafellar2000,rockafellar2002} at confidence level $\beta=0.90$ and risk weight $\omega=0.50$:
+\begin{equation}\label{eq:cvar-lp}
+\begin{aligned}
+\min_{\substack{a\in\Delta_K\\a_i\le 0.98}}\; &(1+\lambda_o)\Bigl[\frac{1-\omega}{M}\sum_{m=1}^{M}E_m(a)
++\omega\CVaR_{\beta}\bigl(E(a)\bigr)\Bigr]\\
+&+\lambda_s\|a-a_{t-1}\|_1+\varepsilon_{\mathrm{bal}}\|a-c_{\mathrm{prop}}\|_1,
+\end{aligned}
+\end{equation}
+where $E_m(a)=\sum_i(a_i D_t^{(m)}-C_{t,i})_+$ and $c_{\mathrm{prop}}=C_t/(\one^{\mathsf T}C_t)$. The small weight $\varepsilon_{\mathrm{bal}}=10^{-3}$ breaks flat zero-excess ties toward capacity-proportional centering without perturbing active overload costs. By the exact identity in Equation~\eqref{eq:reward-excess-identity} below, Equation~\eqref{eq:cvar-lp} directly optimizes a risk-averse combination of expected and worst-10\% tail reward minus handover churn.
+
+Third, certainty-equivalent forecast-only steering (CE-Forecast-Only) solves the exact concave one-step reward maximization using only the point forecast $\hat D_t$ with zero uncertainty buffer:
+\begin{equation}\label{eq:ce-lp}
+\begin{aligned}
+a_t^{\mathrm{CE}}=\argmin_{\substack{a\in\Delta_K\\a_i\le 0.98}}\;&(1+\lambda_o)\sum_{i=1}^{K}(a_i\hat D_t-C_{t,i})_+\\
+&+\lambda_s\|a-a_{t-1}\|_1.
+\end{aligned}
+\end{equation}
+Fourth, unconditioned static-margin steering (Static-Margin) freezes the residual radius at the nominal calibration quantile $q_{0,i}$ from Equation~\eqref{eq:qinitial} and fixes trust at $\tau_t\equiv 0.75$ with no online update. Fifth, a simple same-budget heuristic (EWMA-Cap-Heuristic) uses zero-training exponential smoothing ($\hat d_t^{\mathrm{EWMA}}=0.35 d_{t-1}+0.65\hat d_{t-1}^{\mathrm{EWMA}}$) and adds the rolling empirical 90th-percentile aggregate error to form $\overline D_t^{\mathrm{EWMA}}$. The heuristic then smooths proportional capacities with $a_{t-1}$ and projects onto $\cF(\min\{0.98,C_t/\overline D_t^{\mathrm{EWMA}}\})$.
+
+\section{Analytical Properties}\label{sec:theory}
+\subsection{Feasible Projection and Infeasible Fallback}
+\begin{proposition}[Feasibility criterion]\label{prop:feasibility}
+Let $u\in\R^K_{>0}$. The capped simplex $\cF(u)=\{a\in\R_+^K:\sum_i a_i=1,\ a_i\le u_i\}$ is nonempty if and only if $\sum_i u_i\ge 1$.
+\end{proposition}
+\begin{proof}
+If $a\in\cF(u)$, then $1=\sum_i a_i\le\sum_i u_i$, proving necessity. Conversely, when $\sum_i u_i\ge 1$, the vector $a_i=u_i/(\sum_j u_j)$ is nonnegative, sums to one, and obeys $a_i\le u_i$, establishing existence.
+\end{proof}
+
+\begin{proposition}[Relative-entropy capped projection]\label{prop:kl}
+For $x\in\Delta_K$ with $x_i>0$ and $u_i>0$ satisfying $\sum_i u_i\ge 1$, Equation~\eqref{eq:klprojection} has a unique solution. When $\sum_i u_i>1$, there exists a positive scalar $\lambda$ satisfying the waterfilling condition in Equation~\eqref{eq:waterfill}:
+\begin{equation}\label{eq:waterfill}
+a_i^*=\min\{u_i,x_i/\lambda\},\qquad \sum_{i=1}^{K}a_i^*=1.
+\end{equation}
+When $\sum_i u_i=1$, the unique feasible point is $a^*=u$.
+\end{proposition}
+\begin{proof}
+The set $\cF(u)$ is compact and convex, and $\sum_i a_i\log(a_i/x_i)$ is strictly convex on the positive orthant with continuous extension to the closed simplex. Introducing equality multiplier $\eta$ and cap multipliers $\mu_i\ge 0$, stationarity on uncapped coordinates gives $\log(a_i/x_i)+1+\eta=0$, so $a_i=x_i\exp(-1-\eta)=x_i/\lambda$. Complementary slackness gives $a_i=u_i$ on active caps, yielding Equation~\eqref{eq:waterfill}. Since $\lambda\mapsto\sum_i\min\{u_i,x_i/\lambda\}$ is continuous and nonincreasing from $\sum_i u_i>1$ to $0$, a normalizing $\lambda>0$ exists, and strict convexity ensures a unique action $a^*$. When $\sum_i u_i=1$, every cap holds with equality, forcing $a^*=u$.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:kl} characterizes a relative-entropy projection rather than a Euclidean $\ell_2$ projection; substituting an $\ell_2$ operator alters the executed action and breaks exact correspondence with the bisection routine.
+\end{remark}
+
+\begin{proposition}[Minimax relative-cap violation]\label{prop:infeasible}
+If $u_i>0$ and $S_u=\sum_i u_i<1$, the normalized-cap action $a_i^*=u_i/S_u$ solves Equation~\eqref{eq:minmaxinfeasible}:
+\begin{equation}\label{eq:minmaxinfeasible}
+\min_{a\in\Delta_K}\max_{1\le i\le K}\frac{a_i}{u_i},
+\end{equation}
+with optimal value $1/S_u>1$.
+\end{proposition}
+\begin{proof}
+For any $a\in\Delta_K$, let $\rho=\max_i a_i/u_i$ in Equation~\eqref{eq:minmaxinfeasible}. Summing $a_i\le\rho u_i$ gives $1=\sum_i a_i\le\rho S_u$, so $\rho\ge 1/S_u$. Setting $a_i=u_i/S_u$ attains equality for every coordinate, exceeding every cap by the uniform factor $1/S_u>1$.
+\end{proof}
+
+\begin{corollary}[Minimum maximum relative overflow]\label{cor:relative-violation}
+Under Proposition~\ref{prop:infeasible}, the smallest achievable maximum relative violation $\max_i(a_i/u_i-1)_+$ is $S_u^{-1}-1$.
+\end{corollary}
+\begin{proof}
+Because $t\mapsto(t-1)_+$ is nondecreasing and the minimax ratio is $S_u^{-1}>1$ by Proposition~\ref{prop:infeasible}, the minimum worst-case relative overflow equals $S_u^{-1}-1$.
+\end{proof}
+
+\subsection{Aggregate-Load Safety and Reward Geometry}\label{sec:safety-limit}
+Capacity compliance for executed load in Equation~\eqref{eq:executed-load} requires Equation~\eqref{eq:direct-safe}:
+\begin{equation}\label{eq:direct-safe}
+a_{t,i}D_{t+1}\le C_{t,i},\qquad i=1,\ldots,K.
+\end{equation}
+\begin{theorem}[Conditional aggregate-demand safety]\label{thm:agg-safety}
+Fix time $t$ and nonnegative $D_{t+1}$. Suppose an allocation $a_t\in\Delta_K$ satisfies $a_{t,i}\le C_{t,i}/\overline D_t$ for all $i$, with $\overline D_t>0$. On the event $\{D_{t+1}\le\overline D_t\}$, every executed cell load respects capacity: $\ell_{t+1,i}\le C_{t,i}$ for all $i$. If the bound event has conditional probability at least $1-\delta$ given decision information $\cH_t$, the simultaneous capacity-compliance event also has conditional probability at least $1-\delta$.
+\end{theorem}
+\begin{proof}
+For every cell $i$, Equation~\eqref{eq:executed-load} and $D_{t+1}\le\overline D_t$ imply $a_{t,i}D_{t+1}\le a_{t,i}\overline D_t\le C_{t,i}$. Because $a_t$ is $\cH_t$-measurable, event inclusion yields the conditional probability bound without assuming independence between action and future demand.
+\end{proof}
+
+\begin{corollary}[Necessary capacity budget for universal loading]\label{cor:total-capacity}
+Keeping every cell within capacity under realized aggregate demand $D_{t+1}$ requires $D_{t+1}\le\sum_i C_{t,i}$. For a positive upper bound $\overline D_t$, the bound-based simplex $\{a\in\Delta_K:a_i\overline D_t\le C_{t,i}\}$ is nonempty if and only if $\overline D_t\le\sum_i C_{t,i}$.
+\end{corollary}
+\begin{proof}
+Summing Equation~\eqref{eq:direct-safe} over $i$ with $\sum_i a_i=1$ yields $D_{t+1}\le\sum_i C_{t,i}$. Applying Proposition~\ref{prop:feasibility} to $u_i=C_{t,i}/\overline D_t$ gives the exact nonemptiness condition $\overline D_t\le\sum_i C_{t,i}$.
+\end{proof}
+
+The local cap in Equation~\eqref{eq:upper} divides $C_{t,i}$ by $\hat d_{t,i}+q_{t,i}$ rather than $\overline D_t$, creating a structural failure gap. Consider $K=2$, capacities $C=(4,6)$, realized demand $d_{t+1}=(5,5)$ ($D_{t+1}=10$), local upper bounds $(5,5)$, and action $a=(0.45,0.55)$. Every cell satisfies $a_i\le\min\{0.98,C_i/5\}$, yet executed load $\ell_{t+1}=(4.5,5.5)$ violates Equation~\eqref{eq:direct-safe} on cell~1 by $0.5$. Conversely, suppose $\overline D_t^{\mathrm{ACI}}$ in Equation~\eqref{eq:aci-cap} enters Proposition~\ref{prop:kl} (feasible case) or Proposition~\ref{prop:infeasible} (infeasible fallback $a_{t,i}=C_{t,i}/\sum_j C_{t,j}$ when $u_i^{\mathrm{ACI}}<0.98$). The aggregate-cap shield then activates Theorem~\ref{thm:agg-safety} on normal steps and attains the unavoidable excess lower bound below during extreme surges.
+
+For fixed $D\ge 0$, $C\succeq 0$, and preceding action $a^-\in\Delta_K$, define the one-step reward map in Equation~\eqref{eq:reward-local}:
+\begin{align}\label{eq:reward-local}
+F_D(a)={}&\sum_{i=1}^{K}\min\{Da_i,C_i\}\notag\\
+&-\lambda_o\sum_{i=1}^{K}(Da_i-C_i)_+-\lambda_s\|a-a^-\|_1.
+\end{align}
+\begin{proposition}[Concavity and Lipschitz continuity of the reward]\label{prop:reward-concavity}
+For fixed $D\ge 0$, $C\succeq 0$, and $a^-\in\Delta_K$, the reward $F_D(a)$ in Equation~\eqref{eq:reward-local} is concave, continuous, and piecewise affine on $\Delta_K$. Furthermore, for any $a,b\in\Delta_K$,
+\begin{equation}\label{eq:reward-lipschitz}
+|F_D(a)-F_D(b)|\le\bigl[(1+\lambda_o)D+\lambda_s\bigr]\|a-b\|_1.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Each term $\min(Da_i,C_i)$, $-\lambda_o(Da_i-C_i)_+$, and $-\lambda_s\|a-a^-\|_1$ is concave, continuous, and piecewise affine in $a$. Because $x\mapsto\min(x,C_i)$ and $x\mapsto(x-C_i)_+$ are $1$-Lipschitz, their differences are bounded by $D\|a-b\|_1$ and $\lambda_o D\|a-b\|_1$, while the reverse triangle inequality bounds the switching term by $\lambda_s\|a-b\|_1$, giving Equation~\eqref{eq:reward-lipschitz}.
+\end{proof}
+
+Load conservation in Equation~\eqref{eq:load-conservation} separates unavoidable capacity deficit from avoidable misallocation:
+\begin{equation}\label{eq:load-conservation}
+\sum_{i=1}^{K}\ell_i=D=\sum_{i=1}^{K}\min\{\ell_i,C_i\}+\sum_{i=1}^{K}(\ell_i-C_i)_+.
+\end{equation}
+\begin{proposition}[Capacity-deficit lower bound]\label{prop:capacity-deficit}
+For every feasible split $a_t\in\Delta_K$ and every realized future aggregate demand $D_{t+1}$,
+\begin{equation}\label{eq:unavoidable}
+\sum_{i=1}^{K}(\ell_{t+1,i}-C_{t,i})_+\ge\left(D_{t+1}-\sum_{i=1}^{K}C_{t,i}\right)_+.
+\end{equation}
+If $D_{t+1}>\sum_i C_{t,i}$, at least one cell must be overloaded for every action $a_t\in\Delta_K$.
+\end{proposition}
+\begin{proof}
+For $D_{t+1}\le\sum_i C_{t,i}$, the right-hand side of Equation~\eqref{eq:unavoidable} is zero. Otherwise, Equation~\eqref{eq:load-conservation} and $\sum_i\min\{\ell_i,C_i\}\le\sum_i C_i$ force total excess to be at least $D_{t+1}-\sum_i C_{t,i}>0$, requiring at least one overloaded cell.
+\end{proof}
+
+Writing $E_{t+1}=\sum_i(\ell_{t+1,i}-C_{t,i})_+$ and $S_{t+1}=\|a_t-a_{t-1}\|_1$, substituting Equation~\eqref{eq:load-conservation} into Equation~\eqref{eq:utility} produces the exact identity in Equation~\eqref{eq:reward-excess-identity} and the paired contrast identity in Equation~\eqref{eq:reward-paired-decomp}:
+\begin{align}\label{eq:reward-excess-identity}
+R_{t+1} &=D_{t+1}-(1+\lambda_o)E_{t+1}-\lambda_s S_{t+1},\\
+R^A_{t+1}-R^B_{t+1} &=-(1+\lambda_o)(E^A_{t+1}-E^B_{t+1})\notag\\
+&\quad-\lambda_s(S^A_{t+1}-S^B_{t+1}).\label{eq:reward-paired-decomp}
+\end{align}
+Inverting Equation~\eqref{eq:reward-paired-decomp} on paired traces recovers the exact mean excess-load difference from average utility and switching magnitudes via Equation~\eqref{eq:recover-excess}:
+\begin{equation}\label{eq:recover-excess}
+\overline E_A-\overline E_B=-\frac{(\overline R_A-\overline R_B)+\lambda_s(\overline S_A-\overline S_B)}{1+\lambda_o}.
+\end{equation}
+
+\subsection{Complexity and Sensitivity Diagnostics}
+With $n_h=WK$, $n_c=2K$, rank $r$, and $B=60$ bisection steps, per-step feature evaluation and stored model memory obey Equations~\eqref{eq:complexity-feature} and \eqref{eq:complexity-memory}:
+\begin{align}\label{eq:complexity-feature}
+T_{\mathrm{feat}} &=\mathcal O\bigl(r(n_h+n_c)+n_h+n_c\bigr),\\
+M_{\mathrm{mem}} &=\mathcal O\bigl(r(n_h+n_c)+K(n_h+n_c+r)\bigr).\label{eq:complexity-memory}
+\end{align}
+Ridge inference adds $\mathcal O(K(n_h+n_c+r))$, trust scoring adds $\mathcal O(K)$, and capped-simplex bisection adds $\mathcal O(BK)$, matching sub-millisecond Near-RT RIC budgets. By contrast, solving the $M$-scenario CVaR linear program in Equation~\eqref{eq:cvar-lp} scales with scenario count $M$ and adds an order-of-magnitude solver overhead.
+
+Differentiating the trust multiplier in Equation~\eqref{eq:trust} with $\bar q=K^{-1}\sum_i q_i$ gives Equations~\eqref{eq:trust-derivative} and \eqref{eq:trust-lipschitz}, while differentiating the capacity-aware scores in Equation~\eqref{eq:rawscore} gives Equation~\eqref{eq:score-derivative}:
+\begin{align}\label{eq:trust-derivative}
+\frac{\partial\tau}{\partial q_j} &=-\frac{0.35}{K}\exp(-\bar q),\qquad 0<\left|\frac{\partial\tau}{\partial q_j}\right|\le\frac{0.35}{K},\\
+|\tau(q)-\tau(q')| &\le\frac{0.35}{K}\|q-q'\|_1,\label{eq:trust-lipschitz}\\
+\frac{\partial g_i}{\partial q_i} &=-\frac{\sqrt{C_i}}{2b_i^{3/2}},\qquad \frac{\partial h_i^{\mathrm{score}}}{\partial q_i}=-\frac{0.45}{b_i^2}.\label{eq:score-derivative}
+\end{align}
+Crucially, as $q_t$ inflates under heavy-tailed bursts, Equation~\eqref{eq:trust-derivative} drives $\tau_t\downarrow 0.65$. Up to $35\%$ of the score in Equation~\eqref{eq:trustscore} then shifts onto the capacity-blind inverse-demand fallback $(\hat d_{t,i}+0.1)^{-1}$. Moreover, for $n=20$ independent continuous calibration residuals, the sample maximum obeys the order-statistic identity in Equation~\eqref{eq:orderstat}:
+\begin{equation}\label{eq:orderstat}
+\PP\{R_{n+1}\le R_{(n)}\}=\frac{n}{n+1}\approx 0.9524,
+\end{equation}
+which shows why a nominal $0.99$ sample quantile on $n=20$ points cannot deliver distribution-free $99\%$ coverage under temporal dependence and shift.
+
+\begin{remark}[Analytical versus empirical evidence]
+Propositions~\ref{prop:feasibility}--\ref{prop:capacity-deficit} and Corollary~\ref{cor:relative-violation} are deterministic properties of the optimization geometry. Theorem~\ref{thm:agg-safety} and Corollary~\ref{cor:total-capacity} become operational only when coupled to a prospective aggregate bound such as Equation~\eqref{eq:aci-cap}. Utility and SLA rankings remain conditional empirical outcomes of the evaluated traffic regimes.
+\end{remark}
+
+\section{Experimental Design}\label{sec:experimental-design}
+\subsection{Controlled Synthetic Shift Benchmark (128 Episodes)}
+The controlled synthetic benchmark simulates $K=7$ cells over $240$ discrete steps with baseline cell offsets, dual-period sinusoidal demand (periods $47$ and $19$), and Gaussian demand noise ($\sigma=0.16$). Radio quality follows demand-coupled $0.72-0.025 d_{t,i}$ plus Gaussian noise ($\sigma=0.10$). Four post-midpoint shift regimes are evaluated. Domain shift applies a demand ramp $0.78\to 1.35$ with $-0.22$ radio drop on cells~1 and 6, while mobility burst injects three $14$-step $+3.0$ demand bursts with $-0.25$ radio drop on cells~3 and 4. Low radio applies a global $-0.22$ drop plus $-0.16$ on two cells, and independent wave adds orthogonal sinusoidal demand and radio waves. Across $8$ independent nominal training seeds ($17, 29, 41, 53, 71, 83, 97, 113$), $4$ shift scenarios, and $4$ held-out episodes per seed--scenario pair, each controller runs on the exact episode count in Equation~\eqref{eq:count}:
+\begin{equation}\label{eq:count}
+N_{\mathrm{episode}}=8\times 4\times 4=128,
+\end{equation}
+with $86$ training windows ($t=8\ldots 93$), $20$ nominal calibration steps ($t=95\ldots 114$), and $124$ held-out decision steps ($t=115\ldots 238$). Because episodes sharing a trained model are correlated, statistical inference resamples the eight fitted seed clusters via $10{,}000$-draw seed-block bootstrap for mean utility in Equation~\eqref{eq:meanestimate} and paired contrast in Equation~\eqref{eq:paired-difference}. Exact two-sided paired Wilcoxon signed-rank tests across independent clusters supplement those bootstrap intervals:
+\begin{align}\label{eq:meanestimate}
+\widehat\mu_m &=\frac{1}{128}\sum_{s=1}^{8}\sum_{c=1}^{4}\sum_{e=1}^{4}Y_{m,s,c,e},\\
+\Delta_{\bil,m} &=\E_{s,c,e}\bigl[Y_{\bil,s,c,e}-Y_{m,s,c,e}\bigr].\label{eq:paired-difference}
+\end{align}
+Equal scenario weighting is reported; arbitrary deployment weights $w\in\Delta_4$ reweight scenario means via Equation~\eqref{eq:scenario-weighting}:
+\begin{equation}\label{eq:scenario-weighting}
+\widehat J_m(w)=\sum_{c=1}^{4}w_c\widehat\mu_{m,c}.
+\end{equation}
+
+\subsection{Real Commercial 5G Production Benchmark (32 Disjoint Routes)}
+To close the synthetic-only evaluation gap without fabricating traces, the public Irish 5G production trace archive \cite{raca2020} was retrieved directly from the official repository. The archive contains 83 G-NetTrack Pro session files totaling $188{,}711$ one-second measurements across static and vehicular driving mobility up to 105~km/h. Traffic spans bulk file downloads, Netflix, and Amazon Prime adaptive video streaming, with throughput peaks up to 532.9~Mbps and real RSRP fading from $-120$ to $-48$~dBm. Each session is sliced into strictly non-overlapping 480-second segments aggregated causally into $240$ two-second Near-RT RIC intervals. Filtering retains only segments with at least $95\%$ valid physical RSRP readings and active traffic in both chronological halves, yielding 345 clean segments (161 static and 184 driving). Measured RSRP in dBm maps linearly onto the 3GPP-aligned radio indicator $r_{t,i}=\operatorname{clip}((\mathrm{RSRP}_{t,i}+120)/60,\,0.08,\,1.0)$.
+
+From these 345 segments, 32 seven-cell multi-cell routes ($4$ regimes $\times$ $8$ routes, $124$ held-out decisions per route, $3{,}968$ real decisions per controller) are built with zero shared timestamps across the entire study, consuming 280 unique 480-second segments. First, Mixed-5G-Static assigns 1~Download + 3~Amazon Prime + 3~Netflix static cells per route under a chronological split ($0\ldots 94$ train, $95\ldots 114$ calibration, $115\ldots 238$ test). Second, Mixed-5G-Driving uses the identical mix under real vehicular driving with $\approx 10$~dB RSRP standard deviation. Third, Heavy-Download-5G combines 5~bulk download cells + 2~driving video cells per route to expose sustained multi-hundred-Mbps bursts. Fourth, Static-to-Driving Shift trains and calibrates strictly on 56 static segments and tests on 56 unseen driving segments with zero file overlap.
+
+Zero temporal leakage is enforced throughout. On every route, heterogeneous cell capacity tiers $w=(1.45,1.25,1.10,1.00,0.90,0.75,0.55)$ represent two macro, three mid-tier, and two small cells. Capacities are scaled strictly from training-window mean demand $\bar D_{\mathrm{train}}$ and training-window mean radio quality $\bar r_{\mathrm{train}}$ so nominal training cluster capacity equals $1.20\,\bar D_{\mathrm{train}}$:
+\begin{equation}\label{eq:real-cap-cal}
+c_0=\frac{1.20\,\bar D_{\mathrm{train}}}{\sum_{j=1}^{K}w_j(\kappa+\bar r_{\mathrm{train},j})},\qquad s_{\mathrm{train}}=\frac{\bar D_{\mathrm{train}}}{5K}.
+\end{equation}
+Using $s_{\mathrm{train}}$ from Equation~\eqref{eq:real-cap-cal} maps every controller's internal inputs onto a common scale ($5.0$ normalized units per cell on training data) without touching test steps. That scaling enables both physical throughput reporting (Mbps and delivery ratio) and scale-invariant utility comparison across traffic tiers. Held-out steps where realized aggregate load $D_{t+1}$ exceeds $1.50\,\bar D_{\mathrm{train}}$ are flagged for extreme-burst stress analysis (747 burst steps across 28 of 32 routes). The two evaluation environments and their evidence boundaries are summarized in Table~\ref{tab:settings}.
+
+\begin{table*}[ht!]
+\caption{Experimental Configuration Across Synthetic Shift and Real Commercial 5G Benchmarks}
+\label{tab:settings}\centering\footnotesize
+\begin{tabular}{@{}p{.22\textwidth}p{.35\textwidth}p{.36\textwidth}@{}}\toprule
+Dimension & Controlled synthetic benchmark (128 episodes) & Real commercial 5G benchmark (32 routes)\\\midrule
+Traffic and radio source & Seven-cell synthetic demand + noisy radio ($240$ steps) & 83 Irish 5G traces \cite{raca2020} ($188{,}711$ 1-s rows; 2-s RIC steps)\\
+Regimes / shifts & Domain shift, mobility burst, low radio, indep.\ wave & Mixed-Static, Mixed-Driving, Heavy-DL, Static$\to$Driving\\
+Split and zero leakage & Independent nominal seed trace; $86$ train / $20$ cal / $124$ test & Chronological $95/20/124$; 280 unique 480-s chunks (0 overlap)\\
+Cell capacity model & Homogeneous $C_{t,i}=6.5(0.25+r_{t,i})$ & Heterogeneous tiers $w_i$, training-only $1.20\bar D_{\mathrm{train}}$ scale\\
+Matched controllers & 7 original + 5 modern (ACI, CVaR, CE, Static-M, EWMA) & 8 matched-budget controllers on identical features and splits\\
+Statistical inference & 8 seed-block bootstrap (10,000 draws) + paired Wilcoxon & 32 route-cluster bootstrap (10,000 draws) + paired Wilcoxon\\
+Operational boundary & Fractional split; auxiliary 12-feature ONNX ns-O-RAN check & Real Mbps demand and RSRP fading; fractional split abstraction\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Numerical Results}\label{sec:results}
+\subsection{Synthetic Benchmark, Paired Decomposition, and Ablations}
+Mean utilities and paired contrasts from the 128-episode synthetic evaluation appear in Table~\ref{tab:main-results}, Table~\ref{tab:paired}, and Figure~\ref{fig:utility-forest}. Under the fixed reward in Equation~\eqref{eq:utility}, the baseline Bilinear-ICUA controller attains mean utility $28.2938$. That score outperforms static uniform allocation ($27.0248$, $\Delta R=+1.2690$), MLP ($26.5697$, $+1.7241$), robust-only ($26.5582$, $+1.7356$), load-aware ($26.0353$, $+2.2585$), and inverse-demand forecast-only ($25.1923$, $+3.1015$). However, the matched additive controller achieves $28.3202$, exceeding Bilinear-ICUA by $0.0264$ (seed-block 95\% interval $[-0.0279,-0.0248]$ for Bilinear minus additive). Using the exact algebraic recovery in Equation~\eqref{eq:recover-excess}, Table~\ref{tab:paired} and Figure~\ref{fig:ablation}(b) confirm that excess-load magnitude drives almost every utility difference. Against static allocation, Bilinear cuts mean excess load by $0.5780$ units ($+1.2717$ utility) while paying only $-0.0027$ extra switching cost. Against matched additive, Bilinear incurs $+0.0121$ higher excess load ($-0.0265$ utility).
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig3.pdf}
+\caption{Main 128-episode synthetic utility and paired seed-block contrasts ($8$ seeds $\times$ $4$ scenarios $\times$ $4$ episodes). Panel~(a) displays mean utility with exact $10{,}000$-draw seed-block 95\% intervals for the seven principal policies alongside the ACI-Conformal reference ($28.55$); Panel~(b) plots paired contrasts (comparator minus Bilinear-ICUA) across all original and modern risk-aware baselines.}
+\label{fig:utility-forest}
+\end{figure*}
+
+\begin{table*}[ht!]
+\caption{Main 128-Episode Synthetic Evaluation: Eight Training Seeds, Four Shift Scenarios, $128$ Episodes per Method}
+\label{tab:main-results}\centering\footnotesize
+\begin{tabular}{@{}lp{.28\textwidth}cccc@{}}\toprule
+Method & Design role and key difference & Mean utility & Seed-block $95\%$ interval & $V^{\mathrm{cell}}$ & Same-time cov.\\\midrule
+Matched additive & Same-info Ridge without bilinear; matched control & 28.3202 & [28.2764, 28.3724] & 0.4721 & 0.9159\\
+Bilinear-ICUA & Rank-8 gated SVD interaction and full score & 28.2938 & [28.2505, 28.3444] & 0.4721 & 0.9159\\
+Static-Uniform & Equal initial split; common smoothing/cap & 27.0248 & [26.9863, 27.0632] & 0.4674 & 0.9159\\
+MLP & Two-hidden-layer predictor, basic score & 26.5697 & [26.0232, 27.0107] & 0.4655 & 0.9276\\
+Robust-only & Capacity divided by forecast plus radius & 26.5582 & [26.5207, 26.5960] & 0.4628 & 0.9159\\
+Load-aware & Capacity-to-demand ratio score & 26.0353 & [25.8076, 26.2961] & 0.4558 & 0.9159\\
+Forecast-only (inv.) & Inverse-demand scoring & 25.1923 & [24.9373, 25.4553] & 0.4658 & 0.9159\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[ht!]
+\caption{Paired Utility Contrast and Exact Derived Reward Decomposition on 128 Synthetic Episodes (Bilinear Minus Comparator)}
+\label{tab:paired}\centering\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Comparator & Mean $\Delta R$ & Seed-block $95\%$ interval & $\Delta\overline E$ & Excess effect on $\Delta R$ & Switch effect\\\midrule
+Matched additive & $-0.0264$ & $[-0.0279,-0.0248]$ & $+0.0121$ & $-0.0265$ & $+0.0001$\\
+Static-Uniform & $+1.2690$ & $[1.2426,1.2969]$ & $-0.5780$ & $+1.2717$ & $-0.0027$\\
+MLP & $+1.7241$ & $[1.2523,2.3046]$ & $-0.7835$ & $+1.7237$ & $+0.0004$\\
+Robust-only & $+1.7356$ & $[1.6764,1.7936]$ & $-0.7887$ & $+1.7352$ & $+0.0004$\\
+Load-aware & $+2.2585$ & $[1.9824,2.4954]$ & $-1.0264$ & $+2.2580$ & $+0.0004$\\
+Forecast-only (inv.) & $+3.1015$ & $[2.8324,3.3638]$ & $-1.4106$ & $+3.1033$ & $-0.0018$\\\bottomrule
+\end{tabular}
+\end{table*}
+
+Scenario-specific results in Table~\ref{tab:scenario} and Figure~\ref{fig:scenario} expose an instructive non-monotonicity between scalar utility and overloaded-cell fraction. Under low radio, Bilinear-ICUA raises utility over static ($19.0363$ vs.\ $18.1921$) while raising $V^{\mathrm{cell}}$ ($0.9075$ vs.\ $0.8202$) because spreading unavoidable Proposition~\ref{prop:capacity-deficit} deficit across more cells lowers total excess magnitude. Under independent wave, Bilinear-ICUA improves both metrics ($32.5716$ utility and $0.1555$ $V^{\mathrm{cell}}$ vs.\ $31.3380$ and $0.2311$ for static). Panel~(b) of Figure~\ref{fig:scenario} confirms that no single policy dominates both axes simultaneously under local caps.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig4.pdf}
+\caption{Scenario-by-method average utility and synthetic overload trade-off across $128$ held-out episodes. Panel~(a) plots $32$-episode scenario means across the four shift regimes (hollow green diamond frames overlapping matched additive over Bilinear); Panel~(b) contrasts overall utility against cell-overload fraction $V^{\mathrm{cell}}$ across original and modern comparators.}
+\label{fig:scenario}
+\end{figure*}
+
+\begin{table*}[ht!]
+\caption{Scenario-Specific Synthetic Outcomes for Bilinear-ICUA, Static-Uniform, and Matched Additive}
+\label{tab:scenario}\centering\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+& \multicolumn{2}{c}{Bilinear-ICUA} & \multicolumn{2}{c}{Static-Uniform} & \multicolumn{2}{c}{Matched additive}\\
+Scenario & Utility & $V^{\mathrm{cell}}$ & Utility & $V^{\mathrm{cell}}$ & Utility & $V^{\mathrm{cell}}$\\\midrule
+Domain shift & 29.4684 & 0.4693 & 27.7395 & 0.4693 & 29.5015 & 0.4681\\
+Mobility burst & 32.0989 & 0.3563 & 30.8296 & 0.3489 & 32.1283 & 0.3548\\
+Low radio & 19.0363 & 0.9075 & 18.1921 & 0.8202 & 19.0511 & 0.9103\\
+Independent wave & 32.5716 & 0.1555 & 31.3380 & 0.2311 & 32.6000 & 0.1533\\\bottomrule
+\end{tabular}
+\end{table*}
+
+Inference-time ablations in Table~\ref{tab:ablation} and Figure~\ref{fig:ablation}(a) show near-zero effects when disabling normalization ($+0.00058$), scalar gating ($+0.00000$), or the local-cap shield ($+0.00000$). Fixing trust ($+0.00590$) or omitting calibration ($+0.01147$) slightly raises synthetic utility. The near-null local-shield effect directly reflects the Theorem~\ref{thm:agg-safety} gap: local cellwise caps in Equation~\eqref{eq:upper} sum well above unity ($\sum_i u_{t,i}\gg 1$) and rarely constrain the proposal.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig5.pdf}
+\caption{Component sensitivity and paired excess-load recovery across $128$ synthetic episodes. Panel~(a) shows inference-time ablation shifts (perturbed minus Bilinear-ICUA); Panel~(b) shows exact algebraically recovered mean excess-load differences $\Delta\overline E$ from Equation~\eqref{eq:recover-excess} with $10{,}000$-draw seed-block 95\% intervals.}
+\label{fig:ablation}
+\end{figure*}
+
+\begin{table}[ht!]
+\caption{Ablation Utility Change Relative to Bilinear-ICUA (128 Episodes)}
+\label{tab:ablation}\centering\footnotesize
+\begin{tabular}{@{}lrr@{}}\toprule
+Perturbation & $\Delta$ utility & Seed-block 95\% interval\\\midrule
+No normalization & $+0.00058$ & $[-0.00069,+0.00192]$\\
+No gate & $+0.00000$ & near zero\\
+Fixed trust ($\tau=0.75$) & $+0.00590$ & $[+0.00494,+0.00687]$\\
+No calibration ($q_t=0$) & $+0.01147$ & $[+0.01064,+0.01226]$\\
+No local shield & $+0.00000$ & near zero\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Factorial Isolation and Modern Risk-Aware Baselines on Synthetic Shifts}
+Controlled predictor isolation (holding the scoring and projection pipeline fixed while refitting every predictor from scratch) and the five modern risk-aware comparators are unified in Table~\ref{tab:factorial} across the identical 128 synthetic episodes. Three decisive conclusions emerge. First, varying only the predictor across full 78-D bilinear SVD, 70-D additive Ridge, refits without normalization or gating, 56-D autoregressive Ridge, and two-hidden-layer MLP leaves utility identical within $0.0021$ ($28.2917$--$28.2938$). That result confirms that the $+1.7241$ gain over MLP in Table~\ref{tab:main-results} comes from the decision layer rather than the bilinear head. Second, unshielded certainty-equivalent optimization (CE-Forecast-Only, Equation~\eqref{eq:ce-lp}) drops sharply to $27.6479$ ($\Delta R=-0.6459$, Wilcoxon $p=0.0078$). That drop raises $V^{\mathrm{any}}$ to $0.7213$ and collapses aggregate coverage to $0.3919$, showing that ignoring forecast uncertainty harms both utility and SLA compliance. Third, activating Theorem~\ref{thm:agg-safety} aggregate caps via ACI-Conformal lifts the identical bilinear pipeline to the highest synthetic utility ($28.5460$, $+0.2522$, $p=0.0078$). That shield cuts $V^{\mathrm{any}}$ by $15.67$ percentage points ($0.6414\to 0.4847$) at $0.294$~ms per step. ACI-Conformal slightly edges EWMA-Cap-Heuristic ($28.5422$, $V^{\mathrm{any}}=0.4849$, $0.236$~ms) and exact CVaR-Stochastic LP ($28.5381$, $V^{\mathrm{any}}=0.4959$, $5.530$~ms, with 29\% lower churn $0.0857$ vs.\ $0.1206$). Prospective per-cell coverage drops from $0.9159$ (same-time) to $0.8909$ (next-step), whereas aggregate-demand coverage for ACI-Conformal tracks $0.8868$ under synthetic shift. An auxiliary unshielded softmax policy-gradient baseline collapses to $-7.7591$ ($V^{\mathrm{any}}=1.0000$). A separate ns-O-RAN ONNX compatibility execution (ns-3.42, ONNX Runtime 1.14.1, 12-feature graph, 39.21~s total simulator runtime) verifies software-path loading without claiming full seven-cell xApp equivalence.
+
+\begin{table*}[ht!]
+\caption{Controlled 128-Episode Synthetic Factorial Isolation and Modern Risk-Aware Baselines (Seed-Block 95\% CIs and Paired Wilcoxon Tests)}
+\label{tab:factorial}\centering\footnotesize\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+Policy / Variant & Utility & $\Delta R$ vs.\ Bilinear [95\% CI] & $p$ & $V^{\mathrm{cell}}$ & $V^{\mathrm{any}}$ & Churn $\overline S$ & $\mathrm{Cov}_{\mathrm{agg}}$ & Lat.\ (ms)\\\midrule
+Bilinear-ICUA (local cap) & 28.2938 & 0.0000 [0.0000, 0.0000] & --- & 0.4721 & 0.6414 & 0.0679 & 0.9972 & 0.387\\
+Additive Ridge (shared ctrl.) & 28.2938 & $+0.0000$ [$-0.0000, +0.0000$] & 0.641 & 0.4721 & 0.6414 & 0.0679 & 0.9972 & 0.342\\
+Bilinear refit without norm & 28.2938 & $+0.0001$ [$-0.0004, +0.0006$] & 0.844 & 0.4724 & 0.6414 & 0.0679 & 0.9972 & 0.385\\
+Bilinear refit without gate & 28.2938 & $-0.0000$ [$-0.0000, +0.0000$] & 0.945 & 0.4721 & 0.6414 & 0.0679 & 0.9972 & 0.381\\
+Ridge AR only (no context) & 28.2938 & $-0.0000$ [$-0.0002, +0.0002$] & 0.945 & 0.4721 & 0.6412 & 0.0679 & 0.9972 & 0.335\\
+MLP under shared controller & 28.2917 & $-0.0021$ [$-0.0089, +0.0040$] & 0.547 & 0.4726 & 0.6416 & 0.0681 & 0.9994 & 0.440\\\midrule
+Additive-UA (full control) & 28.3202 & $+0.0264$ [$+0.0248, +0.0279$] & 0.0078 & 0.4721 & 0.6326 & 0.0707 & 0.9972 & 0.342\\
+Static-Margin (frozen $q_0$) & 28.2886 & $-0.0052$ [$-0.0073, -0.0029$] & 0.0156 & 0.4726 & 0.6444 & 0.0677 & 0.6682 & 0.388\\
+CE-Forecast-Only (exact LP) & 27.6479 & $-0.6459$ [$-0.8737, -0.4569$] & 0.0078 & 0.4886 & 0.7213 & 0.0496 & 0.3919 & 1.678\\
+Constrained-Greedy heuristic & 28.3473 & $+0.0535$ [$+0.0493, +0.0571$] & 0.0078 & 0.4705 & 0.6207 & 0.0715 & 0.9972 & 0.240\\
+ACI-Conformal (Thm.~\ref{thm:agg-safety}) & 28.5460 & $+0.2522$ [$+0.2388, +0.2636$] & 0.0078 & 0.4684 & 0.4847 & 0.1206 & 0.8868 & 0.294\\
+CVaR-Stochastic (exact LP) & 28.5381 & $+0.2444$ [$+0.2303, +0.2565$] & 0.0078 & 0.4678 & 0.4959 & 0.0857 & 0.7782 & 5.530\\
+EWMA-Cap-Heuristic & 28.5422 & $+0.2484$ [$+0.2329, +0.2612$] & 0.0078 & 0.4678 & 0.4849 & 0.1210 & 0.8729 & 0.236\\
+Static-Uniform & 27.0248 & $-1.2690$ [$-1.2964, -1.2423$] & 0.0078 & 0.4674 & 0.8279 & 0.0000 & 0.9972 & 0.361\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Real Commercial 5G Validation and Extreme-Burst Stress Analysis}
+Zero-leakage validation across all 32 timestamp-disjoint real commercial 5G routes ($3{,}968$ real decisions per controller) is reported in Tables~\ref{tab:real5g-main} and \ref{tab:real5g-regimes} alongside Figures~\ref{fig:coverage} and \ref{fig:real5g-pareto}. Heavy-tailed commercial bursts and vehicular RSRP fading ($10$~dB standard deviation) expose the exact mathematical gap predicted by Theorem~\ref{thm:agg-safety} and Equation~\eqref{eq:trust-derivative}.
+
+\begin{table*}[ht!]
+\caption{Real Commercial Irish 5G Validation Across 32 Timestamp-Disjoint Seven-Cell Routes ($3{,}968$ Decisions per Method; 95\% Route-Bootstrap CIs and Paired Wilcoxon Tests vs.\ Bilinear-ICUA)}
+\label{tab:real5g-main}\centering\footnotesize\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+Method & Utility & $\Delta R$ [95\% CI] & $p$ & Deliv.\ (\%) & Served (Mbps) & $V^{\mathrm{any}}$ & P95 Ex. & Churn $\overline S$ & $\mathrm{Cov}_{\mathrm{agg}}$ & Lat.\ (ms)\\\midrule
+Bilinear-ICUA & 7.798 & 0.000 [0.000, 0.000] & --- & 73.85 & 57.45 & 0.4519 & 59.49 & 0.0928 & 0.9992 & 0.379\\
+Additive-UA & 8.057 & $+0.260$ [$+0.159, +0.383$] & $4.7\times 10^{-10}$ & 74.20 & 57.95 & 0.4317 & 59.36 & 0.0858 & 0.9992 & 0.328\\
+Static-Margin & 9.131 & $+1.333$ [$+0.923, +1.788$] & $4.7\times 10^{-10}$ & 75.45 & 58.88 & 0.4012 & 58.14 & 0.0767 & 0.9932 & 0.373\\
+CE-Forecast-Only & 11.176 & $+3.378$ [$+2.386, +4.574$] & $4.7\times 10^{-10}$ & 77.68 & 61.67 & 0.2883 & 56.61 & 0.0083 & 0.6941 & 1.712\\
+ACI-Conformal & 11.427 & $+3.629$ [$+2.642, +4.819$] & $4.7\times 10^{-10}$ & 78.13 & 61.93 & 0.2366 & 56.15 & 0.0491 & 0.9410 & 0.255\\
+CVaR-Stochastic & 11.437 & $+3.639$ [$+2.652, +4.828$] & $4.7\times 10^{-10}$ & 78.15 & 61.95 & 0.2397 & 56.17 & 0.0192 & 0.8856 & 5.124\\
+EWMA-Cap-Heuristic & 11.453 & $+3.655$ [$+2.667, +4.846$] & $4.7\times 10^{-10}$ & 78.18 & 61.97 & 0.2296 & 56.13 & 0.0290 & 0.8871 & 0.243\\
+Static-Uniform & 7.431 & $-0.366$ [$-0.626, -0.092$] & 0.0011 & 73.28 & 57.39 & 0.4882 & 59.75 & 0.0323 & 0.9992 & 0.358\\\bottomrule
+\end{tabular}
+\end{table*}
+
+First, baseline local-cap Bilinear-ICUA still outperforms Static-Uniform on real 5G traffic ($7.798$ vs.\ $7.431$, $p=0.0011$; $V^{\mathrm{any}}=0.4519$ vs.\ $0.4882$, $p=0.0013$). Additive-UA again slightly edges Bilinear-ICUA ($8.057$, $+0.260$, $p=4.66\times 10^{-10}$). Critically, however, Static-Margin ($9.131$, $V^{\mathrm{any}}=0.4012$) outperforms online local-cap Bilinear-ICUA by $+1.333$ on real 5G bursts. Inspection of Equations~\eqref{eq:qt}, \eqref{eq:trust}, and \eqref{eq:trustscore} explains this gap. After a single large video-chunk or download spike, the sliding $0.99$ quantile inflates $q_{t,i}$ sharply and saturates trust at $\tau_t\to 0.65$. That drop shifts $35\%$ of the score onto the capacity-blind inverse-demand fallback $(\hat d_{t,i}+0.1)^{-1}$, which steers traffic away from high-capacity macro cells while loose local caps fail to block overload.
+
+Second, replacing only the baseline local cap with Theorem~\ref{thm:agg-safety}'s online conformal aggregate cap (ACI-Conformal, Equation~\eqref{eq:aci-cap}) transforms the exact same Bilinear predictor and scoring pipeline across every real 5G regime in Figure~\ref{fig:real5g-pareto}(a). Mean normalized utility rises from $7.798$ to $11.427$ ($+3.629$, 95\% CI $[+2.642,+4.819]$, Wilcoxon $p=4.66\times 10^{-10}$), while throughput delivery climbs from $73.85\%$ to $78.13\%$ ($57.45\to 61.93$~Mbps, $+4.48$~Mbps per cluster). Any-cell SLA violation drops nearly in half from $0.4519$ to $0.2366$ ($-21.52$ percentage points, $p=1.17\times 10^{-6}$), and P95 tail excess falls from $59.49$ to $56.15$ ($-3.34$, $p=2.56\times 10^{-6}$). Handover churn drops by $47\%$ ($0.0928\to 0.0491$). Empirical online aggregate coverage tracks $94.10\%$ against the $95\%$ target, reaching $95.87\%$ even under zero-overlap Static-to-Driving mobility shift (Table~\ref{tab:real5g-regimes}).
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig6.pdf}
+\caption{Calibration under distribution shift and commercial 5G extreme-burst dynamics. Panel~(a) contrasts synthetic same-time scenario coverage (top) against real-5G overall (solid) and extreme-burst (hollow) aggregate-bound coverage (bottom); Panel~(b) traces realized aggregate load $D_{t+1}$, RSRP-modulated cluster capacity $\sum_i C_{t,i}$, and the online ACI bound $\overline D_t^{\mathrm{ACI}}$ on Real 5G Driving Route~1, showing normal-load protection and an unavoidable 104.3~Mbps burst peak (Proposition~\ref{prop:capacity-deficit}).}
+\label{fig:coverage}
+\end{figure*}
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=\textwidth]{fig7.pdf}
+\caption{Real commercial Irish 5G multi-regime validation and multi-objective operational frontier across 32 timestamp-disjoint seven-cell routes. Panel~(a) shows consistent utility gains from Theorem~\ref{thm:agg-safety} aggregate-cap shielding across all four real cellular regimes; Panel~(b) maps the exact Utility--SLA--Churn--Latency Pareto frontier across all eight matched-budget controllers.}
+\label{fig:real5g-pareto}
+\end{figure*}
+
+Third, Panel~(b) of Figure~\ref{fig:real5g-pareto} clarifies the exact multi-objective Pareto trade-offs among the top modern baselines. Exact CVaR-Stochastic LP achieves nearly identical utility ($11.437$) and SLA rate ($0.2397$) while slashing handover churn to $0.0192$ ($2.6\times$ lower than ACI-Conformal) because $\lambda_s\|a-a_{t-1}\|_1$ enters the LP directly. That churn gain comes at the cost of $20\times$ higher decision latency ($5.124$~ms vs.\ $0.255$~ms) and lower aggregate coverage ($88.56\%$). Pure certainty-equivalent CE-Forecast-Only obtains the lowest churn ($0.0083$) by remaining inert under point forecasts. However, CE-Forecast-Only suffers $+5.17$ percentage points worse SLA violations ($0.2883$ vs.\ $0.2366$; $2\times$ worse on normal-load steps at $0.1336$ vs.\ $0.0666$) and collapses to $69.41\%$ overall and $24.93\%$ burst coverage. Meanwhile, zero-training EWMA-Cap-Heuristic reaches $11.453$ utility and $0.2296$ $V^{\mathrm{any}}$ at $0.243$~ms. That result confirms honestly that Theorem~\ref{thm:agg-safety}'s aggregate-cap shield geometry---not the SVD bilinear predictor---is the primary operational driver, whereas ACI-Conformal uniquely maintains near-nominal $94.10\%$ online coverage across shift regimes.
+
+\begin{table*}[ht!]
+\caption{Real 5G Regime Breakdown and Extreme-Burst Stress Stratification (747 Burst Steps Across 28 of 32 Routes)}
+\label{tab:real5g-regimes}\centering\footnotesize\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+& \multicolumn{4}{c}{Mean Normalized Utility by Real 5G Regime} & \multicolumn{1}{c}{Normal} & \multicolumn{2}{c}{Extreme Bursts ($D_{t+1}>1.5\bar D_{\mathrm{tr}}$)}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-6}\cmidrule(lr){7-8}
+Method & Mixed-Static & Mixed-Driving & Heavy-DL & Static$\to$Drv & $V^{\mathrm{any}}$ & $V^{\mathrm{any}}$ & $\mathrm{Cov}_{\mathrm{agg}}$\\\midrule
+Bilinear-ICUA & 4.048 & 10.044 & 11.547 & 5.551 & 0.3502 & 0.9968 & 0.9971\\
+Additive-UA & 4.188 & 10.176 & 12.189 & 5.676 & 0.3252 & 0.9968 & 0.9971\\
+Static-Margin & 4.899 & 11.443 & 13.597 & 6.584 & 0.2853 & 0.9968 & 0.9657\\
+CE-Forecast-Only & 7.025 & 12.733 & 17.601 & 7.343 & 0.1336 & 0.9947 & 0.2493\\
+ACI-Conformal & 7.072 & 13.042 & 17.796 & 7.796 & 0.0666 & 0.9758 & 0.7128\\
+CVaR-Stochastic & 7.087 & 13.043 & 17.812 & 7.805 & 0.0726 & 0.9764 & 0.5652\\
+EWMA-Cap-Heuristic & 7.091 & 13.067 & 17.832 & 7.822 & 0.0591 & 0.9682 & 0.5315\\
+Static-Uniform & 4.002 & 9.129 & 11.475 & 5.120 & 0.3962 & 1.0000 & 0.9971\\\bottomrule
+\end{tabular}
+\end{table*}
+
+Finally, the extreme-burst stratification in Table~\ref{tab:real5g-regimes} and Figure~\ref{fig:coverage} exposes a clear operational limit. On normal-load real 5G steps, ACI-Conformal reduces any-cell SLA violations by $81\%$ relative to local-cap Bilinear-ICUA ($0.3502\to 0.0666$). Extreme 5G bursts ($D_{t+1}>1.5\bar D_{\mathrm{train}}$) peak at $104.3$~Mbps on Driving Route~1 against $\approx 24$~Mbps cluster capacity in Figure~\ref{fig:coverage}(b). During such bursts, realized demand physically exceeds total cluster capacity $\sum_i C_{t,i}$, activating Proposition~\ref{prop:capacity-deficit} so $V^{\mathrm{any}}$ approaches $0.968$--$0.997$ for every policy. Even under online adaptation, ACI-Conformal's burst coverage dips from $94.10\%$ to $71.28\%$, still well above CVaR-Stochastic ($56.52\%$), EWMA-Cap-Heuristic ($53.15\%$), and CE-Forecast-Only ($24.93\%$). Sudden multi-hundred-Mbps 5G surges therefore require both faster conformal step adaptation and external admission control or dynamic spectrum scaling.
+
+\section{Discussion and Limitations}
+Combining formal optimization analysis, 128 controlled synthetic episodes, and 32 real commercial 5G production routes resolves three central design questions for Near-RT RIC traffic steering. First, on both synthetic and commercial 5G traces, low-rank bilinear feature coupling does not independently outperform a matched additive predictor; attribution belongs squarely to the uncertainty-buffered decision and projection layers. Second, the distinction between cellwise local share caps (Equation~\eqref{eq:upper}) and aggregate-demand caps (Theorem~\ref{thm:agg-safety}, Equation~\eqref{eq:aci-cap}) carries major operational weight. On bursty commercial 5G traffic, migrating from local caps to ACI aggregate caps cuts any-cell SLA violations nearly in half ($45.19\%\to 23.66\%$), gains $+4.48$~Mbps served throughput, and halves handover churn at $0.255$~ms per step. Third, comparing ACI-Conformal, CVaR-Stochastic, CE-Forecast-Only, and EWMA-Cap-Heuristic reveals a clean operational trade-off across SLA safety, handover churn, calibration coverage, and solver runtime rather than a single universal winner.
+
+Several scope boundaries remain explicit. Both evaluation environments model continuous aggregate traffic splitting without discrete per-UE handover signaling, inter-cell interference coupling from steered load onto neighbor radio quality, or packet queueing delay. In the real 5G study, heterogeneous cell capacities are calibrated from training-window cluster demand and measured physical RSRP rather than live base-station physical resource block logs. Furthermore, extreme bursts exceeding total cluster capacity cannot be cured by traffic splitting alone (Corollary~\ref{cor:total-capacity} and Proposition~\ref{prop:capacity-deficit}). Extending the verified aggregate-cap ACI and CVaR shields to discrete per-UE association xApps with closed-loop E2 interference and live PRB telemetry in full RIC testbeds constitutes the natural next step.
+
+\section{Conclusion}
+Interaction-conditioned uncertainty-aware traffic steering for Open RAN was formulated, proved, and audited across controlled synthetic shift regimes and real commercial 5G production traces. Eight formal results establish the exact capped-simplex waterfilling geometry, the minimax relative-cap fallback under infeasibility, the exact paired excess-load reward identity, the unavoidable capacity-deficit lower bound, and conditional aggregate-demand safety. Controlled factorial isolation over 128 synthetic episodes confirms that decision-layer scoring and shield geometry account for the observed gains over static, MLP, and forecast-only controls while matched additive prediction slightly exceeds bilinear features. Chronologically disjoint evaluation across 32 multi-cell routes derived from 83 real Irish 5G traces confirms the local-cap failure mode in practice. Operationalizing Theorem~\ref{thm:agg-safety} via online adaptive conformal aggregate caps halves any-cell SLA violations, boosts delivered throughput by $4.48$~Mbps, maintains $94.10\%$ online coverage, and runs $20\times$ faster than exact CVaR linear programming. The study also defines the exact extreme-burst regimes where physical capacity deficits demand admission control alongside steering.
+
+\section*{Declarations}
+\noindent Authors' contributions: Nguyen Minh Tuan conceived the mathematical framework, formulated the capped-simplex and aggregate-load safety theory, and supervised the study. Bui Phi Hung implemented the synthetic and real-5G evaluation pipelines, developed the adaptive conformal and risk-averse stochastic steering comparators, generated the vector figures, and contributed to manuscript drafting and revision. Both authors read and approved the final manuscript.\\
+Availability of data and materials: All code, real-trace origin manifests, verified numerical results, and vector figure generation scripts are publicly available at \url{https://github.com/Thien-y1502/oran-uncertainty-steering-artifact}, built on the public commercial Irish 5G production dataset from \cite{raca2020}.\\
+Competing interests: The authors confirm no competing interests.\\
+Funding: Not applicable.\\
+Ethics approval and consent to participate: Not applicable.\\
+Acknowledgments: The authors thank the anonymous reviewers for constructive advice and helpful discussions.
+
+\begin{thebibliography}{99}
+\bibitem{lacava2024} A. Lacava et al., ``Programmable and Customized Intelligence for Traffic Steering in 5G Networks Using Open RAN Architectures,'' IEEE Transactions on Mobile Computing, vol. 23, no. 4, pp. 2882--2897, Apr. 2024, doi: 10.1109/tmc.2023.3266642.
+
+\bibitem{bonati2023} L. Bonati, M. Polese, S. D'Oro, S. Basagni, and T. Melodia, ``OpenRAN Gym: AI/ML development, data collection, and testing for O-RAN on PAWR platforms,'' Computer Networks, vol. 220, Art. no. 109502, Jan. 2023, doi: 10.1016/j.comnet.2022.109502.
+
+\bibitem{kavehmadavani2024} F. Kavehmadavani, V.-D. Nguyen, T. X. Vu, and S. Chatzinotas, ``Empowering Traffic Steering in 6G Open RAN With Deep Reinforcement Learning,'' IEEE Transactions on Wireless Communications, vol. 23, no. 10, pp. 12782--12798, Oct. 2024, doi: 10.1109/twc.2024.3396273.
+
+\bibitem{sharma2026} U. Sharma and Y. Liu, ``Protocol-faithful hybrid traffic steering in open RAN via adaptive reinforcement learning,'' Computer Networks, vol. 289, Art. no. 112642, Oct. 2026, doi: 10.1016/j.comnet.2026.112642.
+
+\bibitem{henna2026} S. Henna and U. Rathnayake, ``Hypergraph Representation Learning-Based xApp for Traffic Steering in 6G O-RAN Closed-Loop Control,'' IEEE Transactions on Network and Service Management, vol. 23, pp. 2190--2209, 2026, doi: 10.1109/tnsm.2026.3654534.
+
+\bibitem{yan2025} P. Yan, J. Lu, H. Zeng, and Y. Thomas Hou, ``Near-Real-Time Resource Slicing for QoS Optimization in 5G O-RAN Using Deep Reinforcement Learning,'' IEEE Transactions on Networking, vol. 34, pp. 1596--1611, 2026, doi: 10.1109/ton.2025.3628209.
+
+\bibitem{ren2026} Y. Ren, L. Zhou, S. Guo, X. Qiu, and T. Q. S. Quek, ``Traffic Digital Twin-Enabled Orchestration and Scheduling in O-RAN: A Multi-Timescale Joint Optimization Approach,'' IEEE Transactions on Mobile Computing, vol. 25, no. 3, pp. 4223--4240, Mar. 2026, doi: 10.1109/tmc.2025.3622895.
+
+\bibitem{kasuluru2026} V. Kasuluru, L. Blanco, C. J. Vaca-Rubio, E. Zeydan, A. Antonopoulos, and A. Bel, ``Cloud-Native Multivariate Probabilistic Forecasting for Next-Generation Resource Allocation in O-RAN,'' IEEE Access, vol. 14, pp. 2904--2923, 2026, doi: 10.1109/access.2025.3648065.
+
+\bibitem{yoo2026} S. Yoo, S. Park, P. Popovski, J. Kang, and O. Simeone, ``Calibrating Wireless AI via Meta-Learned Context-Dependent Conformal Prediction,'' IEEE Transactions on Signal Processing, vol. 74, pp. 423--438, 2026, doi: 10.1109/tsp.2026.3650912.
+
+\bibitem{dang2026} T. T.-A. Dang, D. Won, J. Kim, V. A.-H. Le, and S. Cho, ``Forecasting before acting: Recent advances in learning-based traffic prediction and intelligent control in Open RAN,'' ICT Express, vol. 12, no. 4, pp. 1041--1061, Aug. 2026, doi: 10.1016/j.icte.2026.07.007.
+
+\bibitem{raca2020} D. Raca, D. Leahy, C. J. Sreenan, and J. J. Quinlan, ``Beyond Throughput, the Next Generation: A 5G Dataset with Channel and Context Metrics,'' in Proc. 11th ACM Multimedia Systems Conference (MMSys), Istanbul, Turkey, Jun. 2020, pp. 303--308, doi: 10.1145/3339825.3394938.
+
+\bibitem{gibbs2021} I. Gibbs and E. J. Cand\`es, ``Adaptive Conformal Inference Under Distribution Shift,'' in Advances in Neural Information Processing Systems, vol. 34, 2021, pp. 1660--1672. [Online]. Available: \url{https://papers.neurips.cc/paper/2021/hash/0d441de75945e5acbc865406fc9a2559-Abstract.html}.
+
+\bibitem{rockafellar2000} R. T. Rockafellar and S. Uryasev, ``Optimization of conditional value-at-risk,'' The Journal of Risk, vol. 2, no. 3, pp. 21--41, 2000, doi: 10.21314/JOR.2000.038.
+
+\bibitem{rockafellar2002} R. T. Rockafellar and S. Uryasev, ``Conditional value-at-risk for general loss distributions,'' Journal of Banking \& Finance, vol. 26, no. 7, pp. 1443--1471, Jul. 2002, doi: 10.1016/S0378-4266(02)00271-6.
+
+\bibitem{sharma2025} U. Sharma, H. Wei, M. Chen, J. Xu, and Y. Liu, ``Adaptive Traffic Steering in Open RAN: Integrating Rule-Based Policies with Reinforcement Learning,'' in IEEE INFOCOM 2025 - IEEE Conference on Computer Communications Workshops (INFOCOM WKSHPS), London, United Kingdom, May 2025, pp. 1--6, doi: 10.1109/infocomwkshps65812.2025.11152967.
+
+\bibitem{topcu2025} A. Topcu, S. A. R. Zaidi, and A. Q. Lawey, ``Optimal Resource Allocation for O-RAN With Integrated Access and Backhaul,'' IEEE Open Journal of the Communications Society, vol. 6, pp. 10061--10078, 2025, doi: 10.1109/ojcoms.2025.3618006.
+
+\bibitem{anand2026} D. Anand, M. Gundall, and H. D. Schotten, ``ML-Driven Service-Aware Radio Resource Allocation for Open RAN-Enabled 6G Networks,'' in 2026 IEEE 37th International Symposium on Personal, Indoor and Mobile Radio Communications (PIMRC), Singapore, Singapore, Sep. 2026, pp. 1--6, doi: 10.1109/pimrc69400.2026.11712016.
+
+\bibitem{ertugrul2026} N. T. Ertu\u{g}rul, A. \c{C}alhan, and M. Cicio\u{g}lu, ``A fuzzy logic-based xApp for dynamic resource allocation in O-RAN network slicing,'' Computer Communications, vol. 258, Art. no. 108656, Sep. 2026, doi: 10.1016/j.comcom.2026.108656.
+
+\bibitem{balfaqih2026} M. Balfaqih, ``Coordinated Communication and Computing Resource Management Using Traffic Steering and Resource Slicing in O-RAN-Based Vehicle-to-Network Communications,'' Future Internet, vol. 18, no. 9, p. 452, Aug. 2026, doi: 10.3390/fi18090452.
+
+\bibitem{liang2026} X. Liang, A. Al-Tahmeesschi, S. Chetty, C. Cavdar, B. Canberk, and H. Ahmadi, ``Scalable Machine Learning-Based Approaches for Energy Saving in Densely Deployed Open RAN,'' IEEE Transactions on Green Communications and Networking, vol. 10, pp. 2710--2722, 2026, doi: 10.1109/tgcn.2026.3679951.
+
+\bibitem{kim2026} M. Kim et al., ``A development and validation framework for AI/ML-driven rApps in open RAN: a case study on network energy saving,'' Journal on Wireless Communications and Networking, vol. 2026, no. 1, Art. no. 56, Mar. 2026, doi: 10.1186/s13638-026-02601-0.
+
+\bibitem{leonelli2025} C. Leonelli, D. Kefalas, S. Fdida, P. Bellavista, and T. Korakis, ``Dynamic Resource Allocation and Energy Optimization in 5G O-RAN: Real-World Insights and Testbed Evaluations,'' in 2025 IEEE International Conference on Communications Workshops (ICC Workshops), Montreal, QC, Canada, Jun. 2025, pp. 1019--1024, doi: 10.1109/iccworkshops67674.2025.11162134.
+
+\bibitem{riggio2026} R. Riggio, ``Deployable Hierarchical ML Traffic Steering for O-RAN RICS,'' in NOMS 2026-2026 IEEE Network Operations and Management Symposium, Rome, Italy, May 2026, pp. 1--9, doi: 10.1109/noms69089.2026.11668326.
+
+\bibitem{truong2026} T. P. Truong, H. H. Van, T. N. Canh, H. V. Nguyen, and S. Cho, ``Reinforcement Learning for RAN Intelligent Controller: A Case Study on Traffic Steering,'' in Intelligence of Things: Technologies and Applications (Lecture Notes on Data Engineering and Communications Technologies, vol. 282), N.-N. Dao, H. A. Le, R. Vadivel, and N. T. Nguyen, Eds. Cham, Switzerland: Springer Nature Switzerland, 2026, pp. 31--42, doi: 10.1007/978-3-032-13254-3\_3.
+
+\bibitem{ngo2025} D.-T. Ngo, K. Piamrat, O. Aouedi, T. Hassan, and P. Raipin-Parv\'{e}dy, ``Towards Scalable O-RAN Resource Management: Graph-Augmented Proximal Policy Optimization,'' in 2025 23rd International Symposium on Network Computing and Applications (NCA), Lisbon, Portugal, Nov. 2025, pp. 165--173, doi: 10.1109/nca67271.2025.00036.
+
+\bibitem{lotfi2025} F. Lotfi and F. Afghah, ``Meta Reinforcement Learning Approach for Adaptive Resource Optimization in O-RAN,'' in 2025 IEEE Wireless Communications and Networking Conference (WCNC), Milan, Italy, Mar. 2025, pp. 1--6, doi: 10.1109/wcnc61545.2025.10978365.
+
+\bibitem{wadud2026} A. Wadud, F. Golpayegani, and N. Afraz, ``AI-powered conflict management in Open RAN: Detection, classification, and mitigation,'' Computer Networks, vol. 286, Art. no. 112432, Aug. 2026, doi: 10.1016/j.comnet.2026.112432.
+
+\bibitem{dora2025} A. E. Dorcheh, T. Seyfi, and F. Afghah, ``DORA: Dynamic O-RAN Resource Allocation for Multi-Slice 5G Networks,'' in 2025 IEEE Middle East Conference on Communications and Networking (MECOM), Cairo, Egypt, Nov. 2025, pp. 1--6, doi: 10.1109/mecom67453.2025.11439664.
+
+\bibitem{tan2025} X. Y. Tan, M. Luen Tham, Y. L. Lee, C. O. Chow, Y. Jie Wong, and C.-H. Pu, ``Deep Reinforcement Learning based Resource Allocation in O-RAN,'' in 2025 IEEE Industrial Electronics and Applications Conference (IEACon), Kota Kinabalu Sabah, Malaysia, Sep. 2025, pp. 92--97, doi: 10.1109/ieacon64690.2025.11253720.
+
+\bibitem{singh2026} S. K. Singh, S. G. Gr{\o}svik, M. Gaji\'{c}, C. E. Rothenberg, S. Lange, and T. Zinner, ``From Prediction to Action: Real-Time QoE-Aware RAN Control for 5G and Beyond,'' in 2026 IEEE 12th International Conference on Network Softwarization (NetSoft), Berlin, Germany, Jun. 2026, pp. 189--197, doi: 10.1109/netsoft70012.2026.11603466.
+
+\bibitem{tibshirani2019} R. J. Tibshirani, R. F. Barber, E. J. Cand\`es, and A. Ramdas, ``Conformal Prediction Under Covariate Shift,'' in Advances in Neural Information Processing Systems, vol. 32, 2019, pp. 2530--2540. [Online]. Available: \url{https://proceedings.neurips.cc/paper/2019/hash/8fb21ee7a2207526da55a679f0332de2-Abstract.html}.
+
+\bibitem{liu2024} Y. Liu, A. Levis, S.-L. Normand, and L. Han, ``Multi-Source Conformal Inference Under Distribution Shift,'' in Proc. 41st Int. Conf. Machine Learning (ICML), ser. PMLR, vol. 235, 2024, pp. 31344--31382. [Online]. Available: \url{https://proceedings.mlr.press/v235/liu24ag.html}.
+
+\bibitem{xu2025} R. Xu, C. Chen, Y. Sun, P. Venkitasubramaniam, and S. Xie, ``Wasserstein-Regularized Conformal Prediction under General Distribution Shift,'' in Proc. Int. Conf. Learning Representations (ICLR), May 2025. [Online]. Available: \url{https://proceedings.iclr.cc/paper_files/paper/2025/hash/283066055b0256ca8e3e0c8c96019357-Abstract-Conference.html}.
+
+\bibitem{golub2013} G. H. Golub and C. F. Van Loan, Matrix Computations, 4th ed. Baltimore, MD, USA: Johns Hopkins Univ. Press, 2013.
+
+\bibitem{hoerl1970} A. E. Hoerl and R. W. Kennard, ``Ridge Regression: Biased Estimation for Nonorthogonal Problems,'' Technometrics, vol. 12, no. 1, pp. 55--67, Feb. 1970, doi: 10.1080/00401706.1970.10488634.
+
+\bibitem{tuanKOA2026} Nguyen Minh Tuan, P. Meesad, N. H. Son, and M. Maliyaem, ``On PyTorch Bilinear Neural Network-Based Prediction for Knee Osteoarthritis,'' in Proceedings of the 22nd International Conference on Computing and Information Technology (IC2IT2026) (Lecture Notes in Networks and Systems), S. Sodsee, P. Meesad, W. Jitsakul, and S. Tangwannawit, Eds. Cham, Switzerland: Springer Nature Switzerland, 2026, pp. 26--34, doi: 10.1007/978-3-032-28048-0\_3.
+
+\bibitem{tuanZAMP2025} Nguyen Minh Tuan and P. Meesad, ``New solutions of sixth-order benney--luke equation using bilinear neural network method,'' Zeitschrift f\"{u}r angewandte Mathematik und Physik, vol. 76, no. 4, Art. no. 133, Aug. 2025, doi: 10.1007/s00033-025-02516-8.
+
+\bibitem{hungSG2026} N. M. Tuan, P. Meesad, B. P. Hung, and M. Maliyaem, ``SLOT-GUARD-LRU: A Smoothing-Aware Page Replacement Policy for Heterogeneous Slot-Based Caches,'' in Proceedings of the 22nd International Conference on Computing and Information Technology (IC2IT2026), Lecture Notes in Networks and Systems, S. Sodsee, P. Meesad, W. Jitsakul, and S. Tangwannawit, Eds. Cham, Switzerland: Springer Nature Switzerland, 2026, pp. 88--98, doi: \href{https://doi.org/10.1007/978-3-032-28048-0_9}{10.1007/978-3-032-28048-0\_9}.
+
+\bibitem{fedpuc2026} N. M. Tuan and B. P. Hung, ``FedPUC: Support-Adaptive Perturbed Summary Communication for Model-Heterogeneous Federated Learning,'' in 2026 10th International Conference on I-SMAC (IoT in Social, Mobile, Analytics and Cloud) (I-SMAC), Kirtipur, Nepal, Sep. 2026, pp. 798--803, doi: 10.1109/i-smac70384.2026.11747489.
+
+\bibitem{tuanwave2026} N. M. Tuan and B. P. Hung, ``Failure boundaries of a rigid wave prior in operator learning: a controlled study of retarded--dispersion attention,'' Machine Learning for Computational Science and Engineering, vol. 2, no. 2, Art. no. 65, Dec. 2026, doi: 10.1007/s44379-026-00111-w.
+\end{thebibliography}
+
+\end{document}
