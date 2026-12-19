@@ -476,8 +476,8 @@ def make_fig3() -> dict[str, Any]:
          -float(paired_orig["Forecast-only"]["ci_high"]), -float(paired_orig["Forecast-only"]["ci_low"]), OI["slate"]),
     ]
 
-    fig = plt.figure(figsize=(W_FULL, 3.60))
-    gs = fig.add_gridspec(1, 2, left=0.175, right=0.985, top=0.90, bottom=0.14, wspace=0.48)
+    fig = plt.figure(figsize=(W_FULL, 3.40))
+    gs = fig.add_gridspec(1, 2, left=0.175, right=0.985, top=0.89, bottom=0.15, wspace=0.48)
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
 
