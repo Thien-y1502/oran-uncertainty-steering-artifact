@@ -1,51 +1,44 @@
 [
   {
-    "figure": "fig1",
-    "width_in": 7.16,
-    "height_in": 4.18,
-    "embedded_images": 0,
-    "sha256": "3a850044cd6ea5c7b107c7b488be6c71e51536a7ea5a9231d16cf78913b83bdc"
-  },
-  {
     "figure": "fig2",
     "width_in": 7.16,
-    "height_in": 3.65,
+    "height_in": 6.15,
     "embedded_images": 0,
-    "sha256": "1377e2462a8c9e038d111bd0bb648a1cd9ca2b9d3e5ea810facdc320b15954a0"
+    "sha256": "aa718f30560301305260a7a1816368d59c80dfccbe81149e33b969b891609228"
   },
   {
     "figure": "fig3",
     "width_in": 7.16,
-    "height_in": 3.4,
+    "height_in": 3.68,
     "embedded_images": 0,
-    "sha256": "17c5453b279f124b63bfa43474161be594722a5e6eee3ee3ad706881bcc37f65"
+    "sha256": "1a4d0a249e8dbe985a98746069e99e5518925866344194bf393eb65204380abb"
   },
   {
     "figure": "fig4",
     "width_in": 7.16,
     "height_in": 3.35,
     "embedded_images": 0,
-    "sha256": "2f435ff5ce6fd1ab30584cd80ae54216c3f15ad7ca61c51162ef57643915c7b2"
+    "sha256": "129763e27a1f9557b9f69408281da8be6ec3b796600f2f78c40eefbf781ecb8f"
   },
   {
     "figure": "fig5",
     "width_in": 7.16,
-    "height_in": 3.05,
+    "height_in": 3.38,
     "embedded_images": 0,
-    "sha256": "ebc61d948b3e6f2509cd7e27c54d5a699911dac340260f97088734cc5b59334d"
+    "sha256": "653fb588c8814b864a889d49506170beb67def7d8b471cb894356a1a6e4eadef"
   },
   {
     "figure": "fig6",
     "width_in": 7.16,
     "height_in": 3.3,
     "embedded_images": 0,
-    "sha256": "fe74059d9ca31a2c05f12894e1ecda5b79f00dff3684e47da1457dbbb835108a"
+    "sha256": "95bd7e83244de8bac81f5d29bc81cd1a1e395da3702f5e78f17bab667a497c32"
   },
   {
     "figure": "fig7",
     "width_in": 7.16,
     "height_in": 3.55,
     "embedded_images": 0,
-    "sha256": "fd0e1c2e4682a9068abe03471bbc10ebe206a8984aedf749838bf49dcd179892"
+    "sha256": "5decb22b6ba1ff03a8a89dc7e64b133b6fbe1faca142c836719eafa512e39ff2"
   }
 ]

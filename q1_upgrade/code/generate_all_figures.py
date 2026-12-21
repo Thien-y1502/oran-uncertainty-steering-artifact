@@ -319,103 +319,163 @@ def make_fig1() -> dict[str, Any]:
     return save_and_verify(fig, "fig1", tight=False)
 
 
+def place_legend_below_title(
+    ax: plt.Axes,
+    title: str,
+    ncol: int = 2,
+    fontsize: float = 7.6,
+    pad_extra: float = 6.0,
+    title_loc: str = "center",
+    bbox_y: float = 1.03,
+    **leg_kw: Any,
+) -> float:
+    """Place legend cleanly OUTSIDE ABOVE axes and place title cleanly ABOVE legend."""
+    fig = ax.figure
+    kw = dict(
+        loc="lower center",
+        bbox_to_anchor=(0.5, bbox_y),
+        ncol=ncol,
+        fontsize=fontsize,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#CBD5E1",
+        framealpha=0.96,
+        borderpad=0.30,
+        columnspacing=0.85,
+        handlelength=1.6,
+        labelspacing=0.25,
+    )
+    kw.update(leg_kw)
+    leg = ax.legend(**kw)
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    ax_bb = ax.get_window_extent(renderer)
+    leg_bb = leg.get_window_extent(renderer)
+    needed_pad_pt = (float(leg_bb.y1 - ax_bb.y1) * 72.0 / float(fig.dpi)) + pad_extra
+    ax.set_title(title, loc=title_loc, pad=needed_pad_pt, fontsize=ax.title.get_fontsize() or 9.2)
+    return needed_pad_pt
+
+
 # ---------------------------------------------------------------------------
-# FIGURE 2: Graphic-Rich Low-Rank Bilinear Interaction Core vs. Additive Control
+# FIGURE 2: Real-Time Commercial 5G Trace, Online ACI Calibration & SLA Floor
 # ---------------------------------------------------------------------------
 
 def make_fig2() -> dict[str, Any]:
-    fig = plt.figure(figsize=(W_FULL, 3.65))
-    ax = fig.add_axes([0.005, 0.005, 0.990, 0.990])
-    ax.set_xlim(0, 11.4)
-    ax.set_ylim(0, 5.75)
-    ax.axis("off")
+    trace_rows = load_csv(RESULTS_DIR / "real_5g_r2d1_trace.csv")
+    t_s = np.array([float(r["time_s"]) for r in trace_rows], dtype=float)
+    dem = np.array([float(r["demand_mbps"]) for r in trace_rows], dtype=float)
+    cap = np.array([float(r["cap_total_mbps"]) for r in trace_rows], dtype=float)
+    dhat = np.array([float(r["dhat_mbps"]) for r in trace_rows], dtype=float)
+    aci_u = np.array([float(r["aci_upper_mbps"]) for r in trace_rows], dtype=float)
+    alpha_t = np.array([float(r["alpha_t"]) for r in trace_rows], dtype=float)
+    ex_bil = np.array([float(r["excess_bil_mbps"]) for r in trace_rows], dtype=float)
+    ex_aci = np.array([float(r["excess_aci_mbps"]) for r in trace_rows], dtype=float)
 
-    # Top container: Bilinear SVD-Ridge Core
-    draw_rbox(ax, 0.10, 1.82, 11.20, 3.84, fc="#FAFBFD", ec=OI["blue"], lw=1.05, ls="--", rad=0.10, zorder=1)
-    ax.text(0.28, 5.44, "(a) Low-Rank Gated Bilinear Representation ($\\phi_t \\in \\mathbb{R}^{78}$)",
-            fontsize=9.3, fontweight="bold", color=OI["blue"], va="center", zorder=6)
+    surge = dem > cap
+    v_bil = ex_bil > 1e-12
+    v_aci = ex_aci > 1e-12
+    cum_bil = np.cumsum(v_bil.astype(int))
+    cum_aci = np.cumsum(v_aci.astype(int))
+    cum_surge = np.cumsum(surge.astype(int))
 
-    # Bottom container: 70-D Matched Additive Control
-    draw_rbox(ax, 0.10, 0.08, 11.20, 1.54, fc="#F8FAFC", ec=OI["grey"], lw=1.0, ls="--", rad=0.10, zorder=1)
-    ax.text(0.28, 1.40, "(b) Matched Same-Information Additive Control ($\\phi^{\\mathrm{ADD}}_t \\in \\mathbb{R}^{70}$)",
-            fontsize=9.3, fontweight="bold", color=OI["grey"], va="center", zorder=6)
+    tot_bil = int(cum_bil[-1])
+    tot_aci = int(cum_aci[-1])
+    tot_surge = int(cum_surge[-1])
+    prev_bil = int(np.sum(v_bil & (~surge)))
+    prev_aci = int(np.sum(v_aci & (~surge)))
+    saved_steps = prev_bil - prev_aci
+    saved_pct = int(round(100.0 * saved_steps / max(1, prev_bil)))
 
-    # Input view 1: Demand History Matrix Glyph
-    draw_rbox(ax, 0.28, 3.66, 1.76, 1.18, fc=OI["blue_bg"], ec=OI["blue"], lw=1.15, rad=0.08, zorder=4)
-    ax.text(1.16, 4.64, "History $h_t \\in \\mathbb{R}^{56}$", fontsize=8.2, fontweight="bold", color=OI["blue"], ha="center", va="center", zorder=6)
-    shades = [0.25, 0.55, 0.85, 0.40, 0.70, 0.30]
-    for r in range(3):
-        for c in range(6):
-            val = shades[(r + c) % 6]
-            ax.add_patch(Rectangle((0.46 + c * 0.23, 3.80 + r * 0.20), 0.20, 0.17,
-                                   facecolor=OI["blue"], alpha=val, edgecolor="white", lw=0.4, zorder=6))
+    fig = plt.figure(figsize=(W_FULL, 6.15))
+    gs = fig.add_gridspec(
+        3, 1,
+        left=0.095, right=0.985, top=0.835, bottom=0.088,
+        hspace=0.86, height_ratios=[1.12, 0.86, 1.02],
+    )
+    ax1 = fig.add_subplot(gs[0, 0])
+    ax2 = fig.add_subplot(gs[1, 0], sharex=ax1)
+    ax3 = fig.add_subplot(gs[2, 0], sharex=ax1)
 
-    # Input view 2: Radio & Action Context Glyph
-    draw_rbox(ax, 0.28, 2.22, 1.76, 1.12, fc=OI["green_bg"], ec=OI["green"], lw=1.15, rad=0.08, zorder=4)
-    ax.text(1.16, 3.13, "Context $c_t \\in \\mathbb{R}^{14}$", fontsize=8.2, fontweight="bold", color=OI["green"], ha="center", va="center", zorder=6)
-    ax.text(1.16, 2.77, "Radio $r_t \\in \\mathbb{R}^7$", fontsize=7.9, color=OI["slate"], ha="center", va="center", zorder=6)
-    ax.text(1.16, 2.45, "Prev. action $a_{t-1}$", fontsize=7.9, color=OI["slate"], ha="center", va="center", zorder=6)
+    # Shade surge intervals (2-s bins centered on each surge sample) identically across all 3 rows
+    dt_half = 1.0
+    for ax in (ax1, ax2, ax3):
+        in_band = False
+        start_t = 0.0
+        for ti, is_s in zip(t_s, surge):
+            if is_s and not in_band:
+                start_t = ti - dt_half
+                in_band = True
+            elif not is_s and in_band:
+                ax.axvspan(start_t, ti - dt_half, color="#F3E5E3", alpha=0.80, lw=0, zorder=0)
+                in_band = False
+        if in_band:
+            ax.axvspan(start_t, t_s[-1] + dt_half, color="#F3E5E3", alpha=0.80, lw=0, zorder=0)
 
-    # Normalization + SVD Blocks
-    draw_rbox(ax, 2.52, 3.74, 1.98, 1.04, fc="white", ec=OI["blue"], lw=1.1, rad=0.07, zorder=4)
-    ax.text(3.51, 4.49, "$\\ell_2$ Norm + SVD $U$", fontsize=8.2, fontweight="bold", color=OI["blue"], ha="center", va="center", zorder=6)
-    ax.text(3.51, 4.04, "$U^{\\top}\\bar{h}_t \\in \\mathbb{R}^{8}$", fontsize=8.3, color=OI["slate"], ha="center", va="center", zorder=6)
+    # Panel (a): Realized 5G demand, bilinear forecast, ACI upper envelope, cluster capacity
+    ax1.plot(t_s, dem, color="#0F172A", lw=1.35, label=r"Realized 5G demand $D_{t+1}$", zorder=4)
+    ax1.plot(t_s, dhat, color="#1D4E89", lw=1.15, ls="--", label=r"Bilinear forecast $\hat{d}_t$", zorder=3)
+    ax1.plot(t_s, aci_u, color="#007A5E", lw=1.45, label=r"ACI upper envelope $\overline{D}_t^{\mathrm{ACI}}$", zorder=5)
+    ax1.plot(t_s, cap, color=OI["vermilion"], lw=1.20, ls=":", label=r"Cluster capacity $\sum C_{t,i}$", zorder=3)
+    ax1.set_ylim(0, 142)
+    ax1.set_yticks([0, 50, 100])
+    ax1.set_ylabel("Traffic (Mbps)", fontsize=9.0, labelpad=5)
+    ax1.tick_params(labelbottom=False)
+    style_axes(ax1)
+    ax1.title.set_fontsize(9.2)
+    place_legend_below_title(
+        ax1,
+        "(a) Real Commercial Irish 5G Demand Tracking & Adaptive Conformal Envelope Over Time",
+        ncol=2, fontsize=7.8, pad_extra=6.0, title_loc="left", bbox_y=1.04,
+        columnspacing=1.5, handlelength=2.1, labelspacing=0.42,
+    )
 
-    draw_rbox(ax, 2.52, 2.26, 1.98, 1.04, fc="white", ec=OI["green"], lw=1.1, rad=0.07, zorder=4)
-    ax.text(3.51, 3.01, "$\\ell_2$ Norm + SVD $V$", fontsize=8.2, fontweight="bold", color=OI["green"], ha="center", va="center", zorder=6)
-    ax.text(3.51, 2.56, "$V^{\\top}\\bar{c}_t \\in \\mathbb{R}^{8}$", fontsize=8.3, color=OI["slate"], ha="center", va="center", zorder=6)
+    # Panel (b): Internal Online Calibration Dynamics (alpha_t)
+    ax2.axhline(0.05, color="#475569", lw=1.05, ls="--", label=r"Nominal target $\alpha = 0.05$", zorder=2)
+    ax2.step(t_s, alpha_t, where="post", color="#B45309", lw=1.60, label=r"Online quantile level $\alpha_t$", zorder=4)
+    ax2.set_ylim(0.0, 0.105)
+    ax2.set_yticks([0.00, 0.05, 0.10])
+    ax2.set_ylabel(r"Level $\alpha_t$", fontsize=9.0, labelpad=5)
+    ax2.tick_params(labelbottom=False)
+    style_axes(ax2)
+    ax2.title.set_fontsize(9.2)
+    # Order legend: Online quantile level first, then Nominal target
+    h2, l2 = ax2.get_legend_handles_labels()
+    leg2 = ax2.legend(
+        [h2[1], h2[0]], [l2[1], l2[0]],
+        loc="lower center", bbox_to_anchor=(0.5, 1.04), ncol=2, fontsize=7.8,
+        frameon=True, facecolor="white", edgecolor="#CBD5E1", framealpha=0.96,
+        borderpad=0.28, columnspacing=1.6, handlelength=2.1,
+    )
+    fig.canvas.draw()
+    r2 = fig.canvas.get_renderer()
+    pad2 = (float(leg2.get_window_extent(r2).y1 - ax2.get_window_extent(r2).y1) * 72.0 / float(fig.dpi)) + 5.0
+    ax2.set_title("(b) Internal Online Calibration Dynamics: Adaptive Miscoverage Response to Surges", loc="left", pad=pad2, fontsize=9.2)
 
-    # Hadamard Product Node
-    ax.add_patch(Circle((5.18, 3.52), 0.32, facecolor=OI["orange_bg"], edgecolor=OI["orange"], lw=1.4, zorder=6))
-    ax.text(5.18, 3.52, "$\\odot$", fontsize=14.0, fontweight="bold", color=OI["orange"], ha="center", va="center", zorder=7)
-    ax.text(5.18, 4.06, "$z_t \\in \\mathbb{R}^8$", fontsize=8.3, fontweight="bold", color=OI["orange"], ha="center", va="center", zorder=6)
-
-    # Scalar Input Gate with Plotted Sigmoid Curve Glyph
-    draw_rbox(ax, 5.92, 2.74, 2.10, 1.56, fc=OI["gold_bg"], ec=OI["gold"], lw=1.15, rad=0.08, zorder=4)
-    ax.text(6.97, 4.08, "Gate $\\gamma_t = \\sigma(m_t)$", fontsize=8.2, fontweight="bold", color=OI["gold"], ha="center", va="center", zorder=6)
-    draw_rbox(ax, 6.14, 3.22, 1.66, 0.62, fc="white", ec="#CBD5E1", lw=0.65, rad=0.04, zorder=5)
-    sx = np.linspace(-4, 4, 40)
-    sy = 1.0 / (1.0 + np.exp(-sx))
-    ax.plot(6.24 + (sx + 4) / 8.0 * 1.46, 3.28 + sy * 0.48, color=OI["gold"], lw=1.35, zorder=6)
-    ax.plot([6.24, 7.70], [3.52, 3.52], color="#CBD5E1", lw=0.6, ls=":", zorder=5)
-    ax.text(6.97, 2.95, "$\\tilde{z}_t = \\gamma_t\\,z_t$", fontsize=8.0, color=OI["slate"], ha="center", va="center", zorder=6)
-
-    # Concatenation + Ridge Output + AR Blend
-    draw_rbox(ax, 8.48, 2.74, 2.62, 2.04, fc=OI["blue_bg"], ec=OI["blue"], lw=1.25, rad=0.09, zorder=4)
-    ax.text(9.79, 4.54, "Ridge ($\\alpha=2$) + Blend", fontsize=8.6, fontweight="bold", color=OI["blue"], ha="center", va="center", zorder=6)
-    ax.text(9.79, 4.04, "$\\phi_t = [h_t;\\; c_t;\\; \\tilde{z}_t] \\in \\mathbb{R}^{78}$", fontsize=8.0, color=OI["slate"], ha="center", va="center", zorder=6)
-    ax.text(9.79, 3.52, "$f_{\\mathrm{BIL}} = \\max\\{0.1,\\, \\hat{B}^{\\top}\\phi_t + \\hat{b}\\}$", fontsize=7.8, color=OI["slate"], ha="center", va="center", zorder=6)
-    ax.text(9.79, 3.00, "$\\hat{d}_t = 0.25\\,d_{t-1} + 0.75\\,f_{\\mathrm{BIL}}$", fontsize=8.0, fontweight="bold", color=OI["blue"], ha="center", va="center", zorder=6)
-
-    # Orthogonal routing for Top Panel (a)
-    draw_ortho_arrow(ax, [(2.04, 4.26), (2.52, 4.26)], color=OI["blue"], lw=1.25)
-    draw_ortho_arrow(ax, [(2.04, 2.78), (2.52, 2.78)], color=OI["green"], lw=1.25)
-    draw_ortho_arrow(ax, [(4.50, 4.26), (4.74, 4.26), (4.74, 3.64), (4.86, 3.64)], color=OI["blue"], lw=1.2)
-    draw_ortho_arrow(ax, [(4.50, 2.78), (4.74, 2.78), (4.74, 3.40), (4.86, 3.40)], color=OI["green"], lw=1.2)
-    draw_ortho_arrow(ax, [(5.50, 3.52), (5.92, 3.52)], color=OI["orange"], lw=1.3)
-    draw_ortho_arrow(ax, [(8.02, 3.52), (8.48, 3.52)], color=OI["gold"], lw=1.3)
-
-    # Direct raw [h_t; c_t] bypass bus along top (cleanly BELOW title!) and bottom (to Gate m_t)
-    draw_ortho_arrow(ax, [(2.24, 4.26), (2.24, 5.04), (9.79, 5.04), (9.79, 4.78)], color=OI["slate"], lw=1.05, ls="--")
-    ax.text(6.02, 5.06, "Direct 70-D linear bypass $[h_t; c_t]$", fontsize=7.7, color=OI["slate"], ha="center", va="center",
-            bbox=dict(boxstyle="round,pad=0.14", fc="#FAFBFD", ec="none"), zorder=7)
-    draw_ortho_arrow(ax, [(2.24, 2.78), (2.24, 2.00), (6.97, 2.00), (6.97, 2.74)], color=OI["gold"], lw=1.05, ls="--")
-    ax.text(4.65, 2.00, "Raw mean $m_t = \\mathrm{mean}([h_t; c_t])$", fontsize=7.6, color=OI["gold"], ha="center", va="center",
-            bbox=dict(boxstyle="round,pad=0.14", fc="#FAFBFD", ec="none"), zorder=7)
-
-    # Bottom Panel (b): Matched Additive Path (generous box width!)
-    draw_rbox(ax, 0.28, 0.24, 2.40, 0.90, fc="white", ec=OI["grey"], lw=1.05, rad=0.07, zorder=4)
-    ax.text(1.48, 0.69, "Concat $[h_t; c_t] \\in \\mathbb{R}^{70}$\n(Zero SVD / zero gate)", fontsize=8.0, color=OI["slate"], ha="center", va="center", zorder=6)
-
-    draw_rbox(ax, 3.24, 0.24, 2.66, 0.90, fc="white", ec=OI["grey"], lw=1.05, rad=0.07, zorder=4)
-    ax.text(4.57, 0.69, "Identical Ridge ($\\alpha=2$)\n+ $0.25/0.75$ AR Blend", fontsize=8.0, color=OI["slate"], ha="center", va="center", zorder=6)
-
-    draw_rbox(ax, 6.46, 0.24, 4.64, 0.90, fc=OI["slate_bg"], ec=OI["slate"], lw=1.05, rad=0.07, zorder=4)
-    ax.text(8.78, 0.84, "Additive Score ($0.55\\,C_{t,i} + 0.45/b_{t,i}$)", fontsize=8.1, fontweight="bold", color=OI["slate"], ha="center", va="center", zorder=6)
-    ax.text(8.78, 0.46, "Synth.: 28.320 vs. 28.294 | Real 5G: 8.057 vs. 7.798", fontsize=7.7, color=OI["slate"], ha="center", va="center", zorder=6)
-
-    draw_ortho_arrow(ax, [(2.68, 0.69), (3.24, 0.69)], color=OI["grey"], lw=1.2)
-    draw_ortho_arrow(ax, [(5.90, 0.69), (6.46, 0.69)], color=OI["grey"], lw=1.2)
+    # Panel (c): Cumulative SLA Violations vs Physical Surge Floor
+    ax3.step(t_s, cum_bil, where="post", color=OI["vermilion"], lw=1.65,
+             label=f"Baseline Local Cap ({tot_bil} total; {prev_bil} preventable)", zorder=4)
+    ax3.step(t_s, cum_aci, where="post", color="#007A5E", lw=1.65,
+             label=f"Proposed ACI Shield ({tot_aci} total; {prev_aci} preventable)", zorder=5)
+    ax3.step(t_s, cum_surge, where="post", color="#334155", lw=1.20, ls=":",
+             label=f"Physical Surge Floor ({tot_surge} irreducible)", zorder=3)
+    ax3.fill_between(t_s, cum_aci, cum_bil, step="post", color="#007A5E", alpha=0.18,
+                     label=f"Prevented by shield ({saved_steps} steps, \u2212{saved_pct}%)", zorder=2)
+    ax3.set_xlim(-12, 260)
+    ax3.set_ylim(-2, 62)
+    ax3.set_yticks([0, 20, 40, 60])
+    ax3.set_ylabel("Cumul. Viol.", fontsize=9.0, labelpad=5)
+    ax3.set_xlabel(
+        r"Near-RT RIC Control Timeline $t$ (seconds; 2 s steps, shaded bands = cluster surges $D_{t+1} > \sum C_{t,i}$)",
+        fontsize=8.9, labelpad=6,
+    )
+    style_axes(ax3)
+    ax3.title.set_fontsize(9.2)
+    place_legend_below_title(
+        ax3,
+        "(c) Cumulative SLA Violations Over Time vs. Physical Capacity Floor (Normal vs. Surge Regimes)",
+        ncol=2, fontsize=7.6, pad_extra=6.0, title_loc="left", bbox_y=1.04,
+        columnspacing=1.2, handlelength=2.0, labelspacing=0.42,
+    )
 
     return save_and_verify(fig, "fig2", tight=False)
 
@@ -428,113 +488,202 @@ def make_fig3() -> dict[str, Any]:
     orig_u = load_csv(BASE_SYNTH_DIR / "utility_summary.csv")
     mod_s = load_csv(RESULTS_DIR / "synthetic_modern_baselines.csv")
     paired_orig = {r["comparator"]: r for r in load_csv(BASE_SYNTH_DIR / "paired_contrasts.csv")}
+    syn_ep_rows = load_csv(RESULTS_DIR / "synthetic_per_episode.csv")
+    real_route_rows = load_csv(RESULTS_DIR / "real_5g_per_route.csv")
     mod_by_name = {r["method"]: r for r in mod_s}
     orig_by_name = {r["method"]: r for r in orig_u}
 
+    # Aggregate 8 independent seed blocks from synthetic_per_episode.csv (128 episodes/method)
+    seeds = sorted({int(r["seed"]) for r in syn_ep_rows})
+    if len(seeds) != 8:
+        raise RuntimeError(f"Expected 8 seed blocks, found {len(seeds)}")
+    seed_u: dict[str, dict[int, float]] = {}
+    ep_u: dict[str, list[float]] = {}
+    for r in syn_ep_rows:
+        m = r["method"]
+        s = int(r["seed"])
+        u = float(r["utility"])
+        seed_u.setdefault(m, {}).setdefault(s, [])
+        seed_u[m][s].append(u)
+        ep_u.setdefault(m, []).append(u)
+    seed_mean_u = {m: np.array([float(np.mean(seed_u[m][s])) for s in seeds]) for m in seed_u}
+
     # Panel (a): 100% exact seed-block 95% CIs from utility_summary.csv (7 principal methods)
-    # Plus exact vertical reference line for ACI-Conformal (28.546) from synthetic_modern_baselines.csv
     items_a = [
-        ("Matched additive", float(orig_by_name["Matched additive"]["mean_utility"]),
+        ("Matched additive", "Additive-UA", float(orig_by_name["Matched additive"]["mean_utility"]),
          float(orig_by_name["Matched additive"]["ci_low"]), float(orig_by_name["Matched additive"]["ci_high"]), OI["gold"]),
-        ("Bilinear-ICUA", float(orig_by_name["Bilinear"]["mean_utility"]),
+        ("Bilinear-ICUA", "Bilinear-ICUA", float(orig_by_name["Bilinear"]["mean_utility"]),
          float(orig_by_name["Bilinear"]["ci_low"]), float(orig_by_name["Bilinear"]["ci_high"]), OI["blue"]),
-        ("Static-Uniform", float(orig_by_name["Static"]["mean_utility"]),
+        ("Static-Uniform", "Static-Uniform", float(orig_by_name["Static"]["mean_utility"]),
          float(orig_by_name["Static"]["ci_low"]), float(orig_by_name["Static"]["ci_high"]), OI["slate"]),
-        ("MLP", float(orig_by_name["MLP"]["mean_utility"]),
+        ("MLP", None, float(orig_by_name["MLP"]["mean_utility"]),
          float(orig_by_name["MLP"]["ci_low"]), float(orig_by_name["MLP"]["ci_high"]), OI["purple"]),
-        ("Robust-only", float(orig_by_name["Robust-only"]["mean_utility"]),
+        ("Robust-only", None, float(orig_by_name["Robust-only"]["mean_utility"]),
          float(orig_by_name["Robust-only"]["ci_low"]), float(orig_by_name["Robust-only"]["ci_high"]), OI["grey"]),
-        ("Load-aware", float(orig_by_name["Load-aware"]["mean_utility"]),
+        ("Load-aware", None, float(orig_by_name["Load-aware"]["mean_utility"]),
          float(orig_by_name["Load-aware"]["ci_low"]), float(orig_by_name["Load-aware"]["ci_high"]), OI["sky"]),
-        ("Forecast-only (inv.)", float(orig_by_name["Forecast-only"]["mean_utility"]),
+        ("Forecast-only (inv.)", None, float(orig_by_name["Forecast-only"]["mean_utility"]),
          float(orig_by_name["Forecast-only"]["ci_low"]), float(orig_by_name["Forecast-only"]["ci_high"]), OI["orange"]),
     ]
 
     # Panel (b): 100% exact paired seed-block 95% CIs (Comparator minus Bilinear-ICUA)
     items_b = [
-        ("ACI-Conformal", float(mod_by_name["ACI-Conformal"]["delta_u_vs_bil"]),
+        ("ACI-Conformal", "ACI-Conformal", float(mod_by_name["ACI-Conformal"]["delta_u_vs_bil"]),
          float(mod_by_name["ACI-Conformal"]["delta_u_ci_lo"]), float(mod_by_name["ACI-Conformal"]["delta_u_ci_hi"]), OI["green"]),
-        ("EWMA-Cap", float(mod_by_name["EWMA-Cap-Heuristic"]["delta_u_vs_bil"]),
+        ("EWMA-Cap", "EWMA-Cap-Heuristic", float(mod_by_name["EWMA-Cap-Heuristic"]["delta_u_vs_bil"]),
          float(mod_by_name["EWMA-Cap-Heuristic"]["delta_u_ci_lo"]), float(mod_by_name["EWMA-Cap-Heuristic"]["delta_u_ci_hi"]), OI["sky"]),
-        ("CVaR-LP", float(mod_by_name["CVaR-Stochastic"]["delta_u_vs_bil"]),
+        ("CVaR-LP", "CVaR-Stochastic", float(mod_by_name["CVaR-Stochastic"]["delta_u_vs_bil"]),
          float(mod_by_name["CVaR-Stochastic"]["delta_u_ci_lo"]), float(mod_by_name["CVaR-Stochastic"]["delta_u_ci_hi"]), OI["purple"]),
-        ("Matched additive", -float(paired_orig["Matched additive"]["delta_utility"]),
+        ("Matched additive", "Additive-UA", -float(paired_orig["Matched additive"]["delta_utility"]),
          -float(paired_orig["Matched additive"]["ci_high"]), -float(paired_orig["Matched additive"]["ci_low"]), OI["gold"]),
-        ("Static-Margin", float(mod_by_name["Static-Margin"]["delta_u_vs_bil"]),
+        ("Static-Margin", "Static-Margin", float(mod_by_name["Static-Margin"]["delta_u_vs_bil"]),
          float(mod_by_name["Static-Margin"]["delta_u_ci_lo"]), float(mod_by_name["Static-Margin"]["delta_u_ci_hi"]), OI["grey"]),
-        ("CE-Forecast LP", float(mod_by_name["CE-Forecast-Only"]["delta_u_vs_bil"]),
+        ("CE-Forecast LP", "CE-Forecast-Only", float(mod_by_name["CE-Forecast-Only"]["delta_u_vs_bil"]),
          float(mod_by_name["CE-Forecast-Only"]["delta_u_ci_lo"]), float(mod_by_name["CE-Forecast-Only"]["delta_u_ci_hi"]), OI["orange"]),
-        ("Static-Uniform", -float(paired_orig["Static"]["delta_utility"]),
+        ("Static-Uniform", "Static-Uniform", -float(paired_orig["Static"]["delta_utility"]),
          -float(paired_orig["Static"]["ci_high"]), -float(paired_orig["Static"]["ci_low"]), OI["slate"]),
-        ("MLP", -float(paired_orig["MLP"]["delta_utility"]),
+        ("MLP", None, -float(paired_orig["MLP"]["delta_utility"]),
          -float(paired_orig["MLP"]["ci_high"]), -float(paired_orig["MLP"]["ci_low"]), OI["slate"]),
-        ("Robust-only", -float(paired_orig["Robust-only"]["delta_utility"]),
+        ("Robust-only", None, -float(paired_orig["Robust-only"]["delta_utility"]),
          -float(paired_orig["Robust-only"]["ci_high"]), -float(paired_orig["Robust-only"]["ci_low"]), OI["slate"]),
-        ("Load-aware", -float(paired_orig["Load-aware"]["delta_utility"]),
+        ("Load-aware", None, -float(paired_orig["Load-aware"]["delta_utility"]),
          -float(paired_orig["Load-aware"]["ci_high"]), -float(paired_orig["Load-aware"]["ci_low"]), OI["slate"]),
-        ("Forecast-only", -float(paired_orig["Forecast-only"]["delta_utility"]),
+        ("Forecast-only", None, -float(paired_orig["Forecast-only"]["delta_utility"]),
          -float(paired_orig["Forecast-only"]["ci_high"]), -float(paired_orig["Forecast-only"]["ci_low"]), OI["slate"]),
     ]
 
-    fig = plt.figure(figsize=(W_FULL, 3.40))
-    gs = fig.add_gridspec(1, 2, left=0.175, right=0.985, top=0.89, bottom=0.15, wspace=0.48)
+    fig = plt.figure(figsize=(W_FULL, 3.68))
+    gs = fig.add_gridspec(1, 3, left=0.148, right=0.986, top=0.77, bottom=0.155, wspace=0.58, width_ratios=[0.95, 1.08, 1.02])
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
+    ax3 = fig.add_subplot(gs[0, 2])
 
+    rng = np.random.default_rng(20261220)
     # Panel (a)
     y_a = np.arange(len(items_a))[::-1]
     aci_u = float(mod_by_name["ACI-Conformal"]["mean_utility"])
     ax1.axvline(aci_u, color=OI["green"], ls="--", lw=1.15, alpha=0.85, label=f"ACI-Conformal ({aci_u:.2f})")
     ax1.axvline(float(orig_by_name["Bilinear"]["mean_utility"]), color=OI["blue"], ls=":", lw=1.0, alpha=0.75)
-    for yi, (lbl, m, lo, hi, col) in zip(y_a, items_a):
+    for yi, (lbl, mkey, m, lo, hi, col) in zip(y_a, items_a):
+        if mkey is not None:
+            s_pts = seed_mean_u[mkey]
+            jit = rng.uniform(-0.18, 0.18, size=len(s_pts))
+            ax1.scatter(s_pts, yi + jit, color=col, alpha=0.35, s=16, edgecolors="none", zorder=3)
         ax1.errorbar(m, yi, xerr=[[max(0.0, m - lo)], [max(0.0, hi - m)]],
-                     fmt="o", color=col, ecolor=col, elinewidth=1.4, capsize=3.0, markersize=5.4, zorder=5)
-        ax1.text(hi + 0.08, yi, f"{m:.2f}", fontsize=8.0, va="center", ha="left", color=OI["slate"])
+                     fmt="o", color=col, ecolor=col, elinewidth=1.4, capsize=2.8, markersize=5.0, zorder=5)
+        ax1.text(hi + 0.09, yi, f"{m:.2f}", fontsize=7.4, va="center", ha="left", color=OI["slate"])
     ax1.set_yticks(y_a)
-    ax1.set_yticklabels([x[0] for x in items_a], fontsize=8.4)
-    ax1.set_xlim(24.75, 29.45)
-    ax1.set_xlabel("Mean Per-Step Utility ($R$)")
-    ax1.set_title("(a) Principal Policies (Exact 95% CI)")
-    ax1.legend(loc="lower right", fontsize=7.6)
+    ax1.set_yticklabels([x[0] for x in items_a], fontsize=7.8)
+    ax1.set_xlim(24.75, 29.85)
+    ax1.set_xlabel("Mean Utility ($R$)", fontsize=8.8, labelpad=6)
     style_axes(ax1)
 
     # Panel (b)
     y_b = np.arange(len(items_b))[::-1]
+    bil_seeds = seed_mean_u["Bilinear-ICUA"]
     ax2.axvline(0.0, color=OI["blue"], ls="--", lw=1.05, zorder=2)
-    for yi, (lbl, d, lo, hi, col) in zip(y_b, items_b):
+    for yi, (lbl, mkey, d, lo, hi, col) in zip(y_b, items_b):
+        if mkey is not None:
+            diff_seeds = seed_mean_u[mkey] - bil_seeds
+            jit = rng.uniform(-0.18, 0.18, size=len(diff_seeds))
+            ax2.scatter(diff_seeds, yi + jit, color=col, alpha=0.35, s=15, edgecolors="none", zorder=3)
         ax2.errorbar(d, yi, xerr=[[max(0.0, d - lo)], [max(0.0, hi - d)]],
-                     fmt="s" if d > 0 else "o", color=col, ecolor=col, elinewidth=1.35, capsize=2.6, markersize=4.8, zorder=5)
+                     fmt="s" if d > 0 else "o", color=col, ecolor=col, elinewidth=1.35, capsize=2.4, markersize=4.5, zorder=5)
         if d >= 0:
-            ax2.text(hi + 0.09, yi, f"+{d:.3f}", fontsize=7.8, va="center", ha="left", color=col, fontweight="bold" if d > 0.1 else "normal")
+            ax2.text(hi + 0.09, yi, f"+{d:.3f}", fontsize=7.2, va="center", ha="left", color=col, fontweight="bold" if d > 0.1 else "normal")
         else:
-            ax2.text(lo - 0.09, yi, f"{d:.3f}", fontsize=7.8, va="center", ha="right", color=OI["slate"])
+            ax2.text(lo - 0.09, yi, f"{d:.3f}", fontsize=7.2, va="center", ha="right", color=OI["slate"])
     ax2.set_yticks(y_b)
-    ax2.set_yticklabels([x[0] for x in items_b], fontsize=8.2)
-    ax2.set_xlim(-4.30, 1.32)
-    ax2.set_xlabel("Paired $\\Delta R$ (Method minus Bilinear-ICUA)")
-    ax2.set_title("(b) Seed-Block Paired Contrasts (95% CI)")
+    ax2.set_yticklabels([x[0] for x in items_b], fontsize=7.6)
+    ax2.set_xlim(-4.60, 1.55)
+    ax2.set_xlabel("Paired $\\Delta R$ vs. Bilinear", fontsize=8.8, labelpad=6)
     style_axes(ax2)
+
+    # Panel (c): Episode- & Route-Level Gain ECDF (128 Synth. Episodes + 32 Real 5G Routes)
+    bil_ep = np.array(ep_u["Bilinear-ICUA"], dtype=float)
+    aci_ep_diff = np.array(ep_u["ACI-Conformal"], dtype=float) - bil_ep
+    ce_ep_diff = np.array(ep_u["CE-Forecast-Only"], dtype=float) - bil_ep
+    stat_ep_diff = np.array(ep_u["Static-Uniform"], dtype=float) - bil_ep
+
+    real_bil = {r["route_id"]: float(r["utility"]) for r in real_route_rows if r["method"] == "Bilinear-ICUA"}
+    real_aci = {r["route_id"]: float(r["utility"]) for r in real_route_rows if r["method"] == "ACI-Conformal"}
+    if len(real_bil) != 32 or len(real_aci) != 32:
+        raise RuntimeError("Expected 32 real 5G routes per method")
+    real_aci_diff = np.array([real_aci[k] - real_bil[k] for k in sorted(real_bil)], dtype=float)
+
+    def plot_ecdf(ax_t: plt.Axes, vals: np.ndarray, col: str, ls: str, lbl: str) -> None:
+        sv = np.sort(vals)
+        yy = np.arange(1, len(sv) + 1) / len(sv)
+        ax_t.step(sv, yy, where="post", color=col, ls=ls, lw=1.55, label=lbl, zorder=4)
+
+    ax3.axvline(0.0, color=OI["slate"], ls=":", lw=1.0, zorder=2)
+    plot_ecdf(ax3, real_aci_diff, OI["blue"], "-", "Real 5G ACI")
+    plot_ecdf(ax3, aci_ep_diff, OI["green"], "--", "Synth. ACI")
+    plot_ecdf(ax3, ce_ep_diff, OI["orange"], "-.", "Synth. CE-LP")
+    plot_ecdf(ax3, stat_ep_diff, OI["grey"], ":", "Synth. Static")
+
+    ax3.set_xlim(-2.6, 19.0)
+    ax3.set_ylim(-0.02, 1.04)
+    ax3.set_xlabel("Episode/Route $\\Delta R$", fontsize=8.8, labelpad=6)
+    ax3.set_ylabel("Empirical CDF", fontsize=8.8)
+    style_axes(ax3)
+
+    # Place legends cleanly OUTSIDE ABOVE Panel (a) and Panel (c); align all 3 panel titles horizontally
+    leg1 = ax1.legend(
+        loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=1, fontsize=6.9,
+        frameon=True, facecolor="white", edgecolor="#CBD5E1", framealpha=0.96, borderpad=0.28,
+    )
+    leg3 = ax3.legend(
+        loc="lower center", bbox_to_anchor=(0.45, 1.03), ncol=2, fontsize=6.6,
+        frameon=True, facecolor="white", edgecolor="#CBD5E1", framealpha=0.96,
+        borderpad=0.30, columnspacing=0.65, handlelength=1.4, labelspacing=0.40,
+    )
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    pad_a = (float(leg1.get_window_extent(rend).y1 - ax1.get_window_extent(rend).y1) * 72.0 / float(fig.dpi)) + 7.0
+    pad_c = (float(leg3.get_window_extent(rend).y1 - ax3.get_window_extent(rend).y1) * 72.0 / float(fig.dpi)) + 7.0
+    common_pad = max(pad_a, pad_c)
+    ax1.set_title("(a) Policies (95% CI & Seeds)", fontsize=9.0, pad=common_pad)
+    ax2.set_title("(b) Seed-Block Contrasts", fontsize=9.0, pad=common_pad)
+    ax3.set_title("(c) Paired Gain ECDF", fontsize=9.0, pad=common_pad)
 
     return save_and_verify(fig, "fig3", tight=False)
 
 
 # ---------------------------------------------------------------------------
-# FIGURE 4: Scenario-by-Method Utility & Utility-Overload Trade-Off (100% Vector)
+# FIGURE 4: Scenario-by-Method Utility (with Seed Dispersion) & Trade-Off (100% Vector)
 # ---------------------------------------------------------------------------
 
 def make_fig4() -> dict[str, Any]:
     scen_rows = load_csv(BASE_SYNTH_DIR / "scenario_utilities.csv")
     orig_u = load_csv(BASE_SYNTH_DIR / "utility_summary.csv")
     mod_s = load_csv(RESULTS_DIR / "synthetic_modern_baselines.csv")
+    syn_ep_rows = load_csv(RESULTS_DIR / "synthetic_per_episode.csv")
 
     scenarios = ["domain_shift", "mobility_burst", "low_radio", "independent_wave"]
     scen_labels = ["Domain\nshift", "Mobility\nburst", "Low\nradio", "Indep.\nwave"]
     x = np.arange(len(scenarios))
+    seeds = sorted({int(r["seed"]) for r in syn_ep_rows})
 
     fig = plt.figure(figsize=(W_FULL, 3.35))
     gs = fig.add_gridspec(1, 2, left=0.085, right=0.985, top=0.90, bottom=0.16, wspace=0.28)
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
+
+    # Overlay 8 individual seed-block trajectories (light thin lines) + IQR envelope for Bilinear & Static-Uniform
+    for mkey, col in [("Bilinear-ICUA", OI["blue"]), ("Static-Uniform", OI["slate"])]:
+        mat = np.zeros((len(seeds), len(scenarios)), dtype=float)
+        for si, sd in enumerate(seeds):
+            for sci, sc in enumerate(scenarios):
+                vals_sc = [float(r["utility"]) for r in syn_ep_rows if r["method"] == mkey and int(r["seed"]) == sd and r["scenario"] == sc]
+                if len(vals_sc) != 4:
+                    raise RuntimeError(f"Expected 4 episodes for {mkey}/{sd}/{sc}")
+                mat[si, sci] = float(np.mean(vals_sc))
+        q25 = np.percentile(mat, 25, axis=0)
+        q75 = np.percentile(mat, 75, axis=0)
+        ax1.fill_between(x, q25, q75, color=col, alpha=0.14, zorder=2)
+        for si in range(len(seeds)):
+            ax1.scatter(x + (0.04 if mkey == "Bilinear-ICUA" else -0.04), mat[si], color=col, alpha=0.38, s=14, edgecolors="none", zorder=3)
 
     style_map = {
         "Bilinear": (OI["blue"], "o", "-", 2.0, 5.8, False),
@@ -556,8 +705,8 @@ def make_fig4() -> dict[str, Any]:
     ax1.set_xticklabels(scen_labels, fontsize=8.5)
     ax1.set_ylabel("Mean Per-Step Utility ($R$)")
     ax1.set_ylim(7.8, 34.6)
-    ax1.set_title("(a) Scenario Means Across 4 Shift Regimes")
-    ax1.legend(loc="lower center", ncol=2, fontsize=7.3, handlelength=1.7, columnspacing=0.9, frameon=True)
+    ax1.set_title("(a) 4 Shift Regimes (Means & 8-Seed Dispersion)")
+    ax1.legend(loc="lower center", ncol=2, fontsize=7.2, handlelength=1.7, columnspacing=0.9, frameon=True)
     style_axes(ax1)
 
     orig_map = {r["method"]: r for r in orig_u}
@@ -599,11 +748,22 @@ def make_fig4() -> dict[str, Any]:
 def make_fig5() -> dict[str, Any]:
     abl_rows = load_csv(BASE_SYNTH_DIR / "ablation_margins.csv")
     pair_rows = load_csv(BASE_SYNTH_DIR / "paired_contrasts.csv")
+    syn_ep_rows = load_csv(RESULTS_DIR / "synthetic_per_episode.csv")
+    real_route_rows = load_csv(RESULTS_DIR / "real_5g_per_route.csv")
 
-    fig = plt.figure(figsize=(W_FULL, 3.05))
-    gs = fig.add_gridspec(1, 2, left=0.165, right=0.985, top=0.89, bottom=0.17, wspace=0.45)
+    seeds = sorted({int(r["seed"]) for r in syn_ep_rows})
+    seed_ex: dict[str, np.ndarray] = {}
+    for m in ["Bilinear-ICUA", "Additive-UA", "Static-Uniform"]:
+        seed_ex[m] = np.array([
+            float(np.mean([float(r["excess_norm"]) for r in syn_ep_rows if r["method"] == m and int(r["seed"]) == sd]))
+            for sd in seeds
+        ])
+
+    fig = plt.figure(figsize=(W_FULL, 3.38))
+    gs = fig.add_gridspec(1, 3, left=0.140, right=0.985, top=0.76, bottom=0.175, wspace=0.58, width_ratios=[0.96, 1.06, 1.02])
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
+    ax3 = fig.add_subplot(gs[0, 2])
 
     y1 = np.arange(len(abl_rows))[::-1]
     ax1.axvline(0.0, color=OI["blue"], ls="--", lw=1.0, zorder=2)
@@ -613,34 +773,77 @@ def make_fig5() -> dict[str, Any]:
         hi = float(r["ci_high"])
         col = OI["orange"] if d > 0.002 else OI["grey"]
         ax1.errorbar(d, yi, xerr=[[max(0.0, d - lo)], [max(0.0, hi - d)]],
-                     fmt="o", color=col, ecolor=col, elinewidth=1.4, capsize=3.0, markersize=5.4, zorder=5)
-        ax1.text(hi + 0.0005, yi, f"{d:+.5f}", fontsize=7.9, va="center", ha="left", color=OI["slate"])
+                     fmt="o", color=col, ecolor=col, elinewidth=1.4, capsize=2.8, markersize=5.0, zorder=5)
+        ax1.text(hi + 0.0005, yi, f"{d:+.5f}", fontsize=7.3, va="center", ha="left", color=OI["slate"])
     ax1.set_yticks(y1)
-    ax1.set_yticklabels([r["perturbation"] for r in abl_rows], fontsize=8.5)
-    ax1.set_xlim(-0.0022, 0.0175)
-    ax1.set_xlabel("Ablation $\\Delta R$ (Perturbed minus Bilinear)")
-    ax1.set_title("(a) Component Ablation Margins")
+    ax1.set_yticklabels([r["perturbation"] for r in abl_rows], fontsize=7.8)
+    ax1.set_xlim(-0.0022, 0.0192)
+    ax1.set_xlabel("Ablation $\\Delta R$", fontsize=8.8, labelpad=6)
     style_axes(ax1)
 
+    rng = np.random.default_rng(20261221)
     y2 = np.arange(len(pair_rows))[::-1]
     ax2.axvline(0.0, color=OI["blue"], ls="--", lw=1.0, zorder=2)
+    comp_to_m = {"Matched additive": "Additive-UA", "Static": "Static-Uniform"}
     for yi, r in zip(y2, pair_rows):
         de = float(r["delta_excess"])
         lo = float(r["excess_ci_low"])
         hi = float(r["excess_ci_high"])
         col = OI["orange"] if de > 0 else OI["green"]
+        mkey = comp_to_m.get(r["comparator"])
+        if mkey is not None:
+            pts = seed_ex["Bilinear-ICUA"] - seed_ex[mkey]
+            jit = rng.uniform(-0.16, 0.16, size=len(pts))
+            ax2.scatter(pts, yi + jit, color=col, alpha=0.35, s=15, edgecolors="none", zorder=3)
         ax2.errorbar(de, yi, xerr=[[max(0.0, de - lo)], [max(0.0, hi - de)]],
-                     fmt="s", color=col, ecolor=col, elinewidth=1.4, capsize=3.0, markersize=5.2, zorder=5)
+                     fmt="s", color=col, ecolor=col, elinewidth=1.4, capsize=2.8, markersize=4.8, zorder=5)
         if de >= 0:
-            ax2.text(hi + 0.05, yi, f"+{de:.4f}", fontsize=7.9, va="center", ha="left", color=OI["orange"], fontweight="bold")
+            ax2.text(hi + 0.05, yi, f"+{de:.4f}", fontsize=7.3, va="center", ha="left", color=OI["orange"], fontweight="bold")
         else:
-            ax2.text(lo - 0.05, yi, f"{de:.4f}", fontsize=7.9, va="center", ha="right", color=OI["slate"])
+            ax2.text(lo - 0.05, yi, f"{de:.4f}", fontsize=7.3, va="center", ha="right", color=OI["slate"])
     ax2.set_yticks(y2)
-    ax2.set_yticklabels([r["comparator"] for r in pair_rows], fontsize=8.5)
-    ax2.set_xlim(-2.08, 0.58)
-    ax2.set_xlabel("Recovered $\\Delta \\overline{E}$ (Bilinear minus Comparator)")
-    ax2.set_title("(b) Paired Excess-Load Difference")
+    ax2.set_yticklabels([r["comparator"] for r in pair_rows], fontsize=7.8)
+    ax2.set_xlim(-2.22, 0.72)
+    ax2.set_xlabel("Recovered $\\Delta \\overline{E}$", fontsize=8.8, labelpad=6)
     style_axes(ax2)
+
+    # Panel (c): Real 5G Paired Excess-Load Reduction ECDF across 32 Disjoint Routes
+    bil_route_ex = {r["route_id"]: float(r["excess_norm"]) for r in real_route_rows if r["method"] == "Bilinear-ICUA"}
+    if len(bil_route_ex) != 32:
+        raise RuntimeError(f"Expected 32 routes for Bilinear-ICUA, got {len(bil_route_ex)}")
+    ax3.axvline(0.0, color=OI["slate"], ls=":", lw=1.0, zorder=2)
+    for mkey, lbl, col, ls in [
+        ("ACI-Conformal", "ACI-Conformal", OI["green"], "-"),
+        ("CVaR-Stochastic", "CVaR-LP", OI["purple"], "--"),
+        ("CE-Forecast-Only", "CE-Forecast", OI["orange"], "-."),
+        ("Static-Uniform", "Static-Uniform", OI["grey"], ":"),
+    ]:
+        m_ex = {r["route_id"]: float(r["excess_norm"]) for r in real_route_rows if r["method"] == mkey}
+        if len(m_ex) != 32:
+            raise RuntimeError(f"Expected 32 routes for {mkey}")
+        # Excess reduction relative to Bilinear-ICUA: positive = lower excess load than Bilinear-ICUA
+        vals = np.sort([bil_route_ex[k] - m_ex[k] for k in sorted(bil_route_ex)])
+        yy = np.arange(1, len(vals) + 1) / len(vals)
+        ax3.step(vals, yy, where="post", color=col, ls=ls, lw=1.55, label=lbl, zorder=4)
+
+    ax3.set_xlim(-2.0, 5.2)
+    ax3.set_ylim(-0.02, 1.04)
+    ax3.set_xlabel("Real-5G $\\Delta \\overline{E}$ Saved", fontsize=8.8, labelpad=6)
+    ax3.set_ylabel("Empirical CDF (32 rts)", fontsize=8.8)
+    style_axes(ax3)
+
+    # Move Panel (c) legend cleanly OUTSIDE ABOVE Panel (c); align all 3 panel titles cleanly
+    leg3 = ax3.legend(
+        loc="lower center", bbox_to_anchor=(0.45, 1.04), ncol=2, fontsize=6.6,
+        frameon=True, facecolor="white", edgecolor="#CBD5E1", framealpha=0.96,
+        borderpad=0.30, columnspacing=0.65, handlelength=1.4, labelspacing=0.40,
+    )
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    common_pad = (float(leg3.get_window_extent(rend).y1 - ax3.get_window_extent(rend).y1) * 72.0 / float(fig.dpi)) + 7.0
+    ax1.set_title("(a) Ablation Margins", fontsize=9.0, pad=common_pad)
+    ax2.set_title("(b) Excess-Load Diff. & Seeds", fontsize=9.0, pad=common_pad)
+    ax3.set_title("(c) Real-5G Excess Saved", fontsize=9.0, pad=common_pad)
 
     return save_and_verify(fig, "fig5", tight=False)
 
@@ -737,6 +940,7 @@ def make_fig6() -> dict[str, Any]:
 def make_fig7() -> dict[str, Any]:
     reg_rows = load_csv(RESULTS_DIR / "real_5g_by_regime.csv")
     sum_rows = load_csv(RESULTS_DIR / "real_5g_summary.csv")
+    route_rows = load_csv(RESULTS_DIR / "real_5g_per_route.csv")
 
     regimes = ["Mixed-5G-Static", "Mixed-5G-Driving", "Heavy-Download-5G", "Static-to-Driving"]
     reg_labels = ["Mixed-5G\nStatic", "Mixed-5G\nDriving", "Heavy-DL\n5G Burst", "Static$\\to$\nDriving"]
@@ -746,7 +950,7 @@ def make_fig7() -> dict[str, Any]:
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
 
-    # Panel (a): Grouped Bars across 4 Real 5G Regimes
+    # Panel (a): Paired Route Utility Gain (Method minus Bilinear-ICUA) across 8 routes/regime + SE
     bar_methods = [
         ("Bilinear-ICUA", "Bilinear-ICUA", OI["blue"]),
         ("Static-Margin", "Static-Margin", OI["gold"]),
@@ -758,15 +962,24 @@ def make_fig7() -> dict[str, Any]:
     bw = 0.155
     offsets = (np.arange(len(bar_methods)) - (len(bar_methods) - 1) / 2.0) * bw
     lookup = {(r["regime"], r["method"]): float(r["mean_utility"]) for r in reg_rows}
+    se_lookup: dict[tuple[str, str], float] = {}
+    for rg in regimes:
+        for mkey, _, _ in bar_methods:
+            rvals = np.array([float(r["utility"]) for r in route_rows if r["regime"] == rg and r["method"] == mkey], dtype=float)
+            if len(rvals) != 8:
+                raise RuntimeError(f"Expected 8 routes for {rg}/{mkey}")
+            se_lookup[(rg, mkey)] = float(np.std(rvals, ddof=1) / np.sqrt(len(rvals)))
 
     for idx_m, (mkey, mlbl, col) in enumerate(bar_methods):
         vals = [lookup[(rg, mkey)] for rg in regimes]
-        ax1.bar(x + offsets[idx_m], vals, width=bw * 0.92, color=col, edgecolor="white", linewidth=0.5, label=mlbl, zorder=4)
+        ses = [se_lookup[(rg, mkey)] for rg in regimes]
+        ax1.bar(x + offsets[idx_m], vals, yerr=ses, width=bw * 0.92, color=col, edgecolor="white",
+                linewidth=0.5, error_kw={"ecolor": OI["slate"], "elinewidth": 0.75, "capsize": 1.6}, label=mlbl, zorder=4)
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(reg_labels, fontsize=8.3)
-    ax1.set_ylabel("Mean Normalized Utility ($R$)")
-    ax1.set_ylim(0, 23.8)
+    ax1.set_ylabel("Mean Normalized Utility ($R \\pm \\mathrm{SE}$)")
+    ax1.set_ylim(0, 27.5)
     ax1.set_title("(a) Real 5G Utility Across 4 Regimes")
     ax1.legend(loc="upper left", fontsize=7.3, ncol=2, columnspacing=0.75, borderpad=0.35)
     style_axes(ax1)
@@ -819,7 +1032,6 @@ def make_fig7() -> dict[str, Any]:
 def main() -> None:
     apply_ieee_style()
     manifest = [
-        make_fig1(),
         make_fig2(),
         make_fig3(),
         make_fig4(),
